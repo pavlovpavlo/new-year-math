@@ -1,0 +1,4382 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новорічна Майстерня Математики — 4 клас</title>
+
+  <!-- Підключення Tailwind CSS для адаптивної верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Підключення Tone.js для синтезованих святкових звукових ефектів -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Святкові та добре читабельні шрифти з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #071126;
+      --bg-mid: #10254a;
+      --gold: #fbbf24;
+      --crimson: #e11d48;
+      --emerald: #10b981;
+      --ice: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d407a 0%, #0d2147 52%, #060e21 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Фоновий canvas для снігу та феєрверків */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Скляні святкові панелі */
+    .frost-panel {
+      background: rgba(15, 31, 66, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 210, 255, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Кнопки з 3D-ефектом і градієнтом */
+    .btn-festive {
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+
+    .btn-festive:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-festive:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2px solid #fef08a;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 2px solid #fda4af;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border: 2px solid #6ee7b7;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #7dd3fc;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #ffffff;
+      border: 2px solid #c4b5fd;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #22d3ee 0%, #0891b2 100%);
+      color: #ffffff;
+      border: 2px solid #67e8f9;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      border: 2px solid #fdba74;
+    }
+
+    .math-expr {
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.015em;
+    }
+
+    /* Анімації */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes trainChug {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    .animate-pop {
+      animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .train-chug {
+      animation: trainChug 0.7s ease-in-out infinite;
+    }
+
+    /* Лампочки гірлянди у грі 2 */
+    .garland-bulb {
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .garland-bulb::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 12px;
+      background: linear-gradient(90deg, #94a3b8, #e2e8f0, #64748b);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .garland-bulb.selected {
+      transform: scale(1.1) translateY(-4px);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.92), 0 0 0 4px #fde047;
+      z-index: 10;
+    }
+
+    /* Картки Меморі у грі 5 */
+    .memory-card {
+      perspective: 900px;
+      height: 92px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .memory-card {
+        height: 108px;
+      }
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+      text-align: center;
+    }
+
+    .memory-front {
+      background: linear-gradient(145deg, #0ea5e9 0%, #1d4ed8 100%);
+      border: 2px solid rgba(186, 230, 253, 0.65);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .memory-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #fef9c3 0%, #fde68a 100%);
+      color: #1e293b;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.35);
+    }
+
+    .memory-card.matched .memory-back {
+      background: linear-gradient(145deg, #6ee7b7 0%, #10b981 100%);
+      color: #ffffff;
+      border-color: #a7f3d0;
+    }
+
+    /* Ігрові canvas */
+    #catcherCanvas,
+    #shooterCanvas,
+    #santaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      border-radius: 1rem;
+    }
+
+    #catcherCanvas {
+      background: linear-gradient(180deg, #0b1b3f 0%, #153166 72%, #e2e8f0 94%, #f8fafc 100%);
+    }
+
+    #shooterCanvas {
+      cursor: crosshair;
+      background: linear-gradient(180deg, #0b193c 0%, #183a6d 68%, #dbeafe 92%, #f8fafc 100%);
+    }
+
+    #santaCanvas {
+      background: linear-gradient(180deg, #091533 0%, #163063 60%, #1e4278 100%);
+    }
+
+    /* Вибір опцій у Кузні Подарунків (гра 3) */
+    .dial-option {
+      transition: all 0.16s ease;
+    }
+    .dial-option.active {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border-color: #fef08a;
+      transform: scale(1.03);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+    }
+
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+  <!-- Фоновий Canvas зі сніжинками та новорічними феєрверками -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Спливаючі повідомлення (заміна alert) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Верхня навігаційна панель -->
+  <header class="relative z-20 w-full px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-6xl mx-auto frost-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Логотип та назва -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="App.showHub()">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-2xl shadow-lg border border-amber-200/50">
+          🎄
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-xl text-amber-300 leading-tight">
+            Новорічна Майстерня Математики
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-200/90 font-semibold">
+            4 клас • 7 святкових ігор та 3 рівні Санти!
+          </p>
+        </div>
+      </div>
+
+      <!-- Статистика та кнопки дій -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-slate-900/70 border border-amber-400/30 rounded-xl px-3 py-1.5">
+          <span class="text-lg">⭐</span>
+          <span id="headerStars" class="font-display font-extrabold text-amber-300 text-sm sm:text-base">0 / 21</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-900/70 border border-sky-400/30 rounded-xl px-3 py-1.5">
+          <span class="text-lg">❄️</span>
+          <span id="headerScore" class="font-display font-extrabold text-sky-300 text-sm sm:text-base">0</span>
+        </div>
+
+        <button onclick="App.openTheory()" class="btn-festive btn-blue rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+          <span>📖</span>
+          <span>Шпаргалка</span>
+        </button>
+
+        <button id="soundToggleBtn" onclick="SoundEngine.toggle()" class="btn-festive bg-slate-800 hover:bg-slate-700 border border-slate-500/50 rounded-xl px-3 py-1.5 text-sm font-bold text-white" title="Увімкнути/вимкнути звук">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основний контейнер сторінки -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 0: ГОЛОВНА ПЛОЩА (ХАБ З ЯЛИНКОЮ ТА 7 ІГРАМИ)        -->
+    <!-- ========================================================= -->
+    <section id="hubView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Ліва колонка: Новорічна Ялинка та прогрес -->
+      <div class="lg:col-span-4 frost-panel rounded-3xl p-5 flex flex-col items-center justify-between text-center lg:sticky lg:top-4">
+        <div class="w-full">
+          <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 rounded-full px-3 py-1 text-xs font-bold text-amber-200 mb-2">
+            ✨ Святкова місія 4 класу
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+            Прикрась Ялинку!
+          </h2>
+          <p class="text-xs sm:text-sm text-sky-100/80 mt-1">
+            Грай у 7 математичних ігор, збирай прикраси та запали Новорічну Зірку!
+          </p>
+        </div>
+
+        <!-- Інтерактивна SVG-ялинка -->
+        <div class="relative w-full max-w-[270px] my-3">
+          <svg id="treeSvg" viewBox="0 0 260 300" class="w-full h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]">
+            <defs>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+                <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="pineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="50%" stop-color="#059669" />
+                <stop offset="100%" stop-color="#065f46" />
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="130" cy="282" rx="108" ry="16" fill="#e2e8f0" opacity="0.9" />
+            <rect x="114" y="242" width="32" height="36" rx="5" fill="#78350f" />
+
+            <polygon points="130,135 42,250 218,250" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="130,88 58,195 202,195" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="130,44 76,138 184,138" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+
+            <path d="M98 112 Q114 120 130 112 Q146 120 162 112" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <path d="M76 172 Q103 184 130 172 Q157 184 184 172" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <path d="M58 232 Q94 246 130 232 Q166 246 202 232" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+
+            <g id="treeGarland" opacity="0.2">
+              <path d="M90 128 Q130 144 170 128" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5 5" />
+              <path d="M72 184 Q130 206 188 184" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 5" />
+              <path d="M56 238 Q130 260 204 238" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="5 5" />
+            </g>
+
+            <circle id="treeStarHalo" cx="130" cy="36" r="34" fill="url(#starGlow)" opacity="0" />
+            <polygon id="treeTopStar" points="130,12 136,28 153,28 139,38 144,54 130,44 116,54 121,38 107,28 124,28"
+              fill="#64748b" stroke="#cbd5e1" stroke-width="2" />
+
+            <g id="treeOrnamentsLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Прогрес-бар прикрашання -->
+        <div class="w-full space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-sky-200 mb-1">
+              <span>Магія свята</span>
+              <span id="treeProgressText">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-900/80 rounded-full overflow-hidden border border-sky-400/25">
+              <div id="treeProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button id="celebrateBtn" onclick="App.openDiploma()" class="w-full btn-festive btn-gold rounded-2xl py-2.5 px-4 font-display font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>🎆</span>
+            <span id="celebrateBtnText">Запалити Ялинку! (потрібно 6 ⭐)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Права колонка: 7 мініігор -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="frost-panel rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">
+              🎮 Обери Новорічну Гру (7 ігор!)
+            </h2>
+            <span class="text-xs font-bold text-sky-200 bg-sky-500/20 border border-sky-400/30 rounded-full px-3 py-1">
+              До 3 ⭐ у кожній грі
+            </span>
+          </div>
+
+          <!-- Головний банер: Стрибки Санти (3 РІВНІ!) -->
+          <div class="mb-4 bg-gradient-to-r from-amber-900/80 via-rose-900/75 to-indigo-950/90 border-2 border-amber-400/60 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-amber-300 transition shadow-xl">
+            <div class="flex-1">
+              <div class="flex items-center flex-wrap gap-2 mb-1.5">
+                <span class="text-3xl">🎅</span>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40">
+                  2D Платформер • 3 РІВНІ!
+                </span>
+                <div id="stars-game7" class="text-base tracking-widest ml-auto sm:ml-1">☆☆☆</div>
+              </div>
+              <h3 class="font-display font-extrabold text-lg sm:text-xl text-amber-200">Стрибки Діда Мороза / Санти</h3>
+              <p class="text-xs sm:text-sm text-amber-50/90 mt-1">
+                Аж <strong>3 зимові світи</strong>: Засніжений Ліс, Крижані Вершини та Небесна Майстерня! Рухомі платформи, батути, подарунки, Магічні Брами або <strong>Вільний режим</strong>!
+              </p>
+            </div>
+            <button onclick="App.startGame(7)" class="w-full sm:w-auto btn-festive btn-gold rounded-xl px-6 py-3 font-display font-extrabold text-sm sm:text-base whitespace-nowrap">
+              Стрибати! 🎅🎁
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+            <!-- Гра 1: Сніговий Ловець -->
+            <div class="bg-gradient-to-br from-sky-900/75 to-indigo-950/85 border border-sky-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-sky-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">🛷</span>
+                  <div id="stars-game1" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/30 mb-1">
+                  Аркада • Множення і ділення
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Сніговий Ловець</h3>
+                <p class="text-xs sm:text-sm text-sky-100/80 mt-1">
+                  Керуй санями в комфортному темпі та лови числа, що <strong>діляться без остачі</strong>, або приклади з потрібною відповіддю!
+                </p>
+              </div>
+              <button onclick="App.startGame(1)" class="w-full btn-festive btn-blue rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Грати! ❄️
+              </button>
+            </div>
+
+            <!-- Гра 6: Сніжковий Тир (НОВА!) -->
+            <div class="bg-gradient-to-br from-orange-900/70 to-rose-950/85 border border-orange-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-orange-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">🎯</span>
+                  <div id="stars-game6" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/25 text-orange-200 border border-orange-400/35 mb-1">
+                  Нова! Тир • Усний рахунок
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Сніжковий Тир</h3>
+                <p class="text-xs sm:text-sm text-orange-100/85 mt-1">
+                  Кидай сніжки у <strong>сніговиків-мішеней</strong> із правильною відповіддю на приклади 4 класу та збирай комбо!
+                </p>
+              </div>
+              <button onclick="App.startGame(6)" class="w-full btn-festive btn-orange rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Кидати сніжки! ⛄
+              </button>
+            </div>
+
+            <!-- Гра 5: Снігове Меморі (НОВА!) -->
+            <div class="bg-gradient-to-br from-cyan-900/70 to-blue-950/85 border border-cyan-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-cyan-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">🧠</span>
+                  <div id="stars-game5" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 mb-1">
+                  Нова! Пам’ять • Таблиця й величини
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Снігове Меморі</h3>
+                <p class="text-xs sm:text-sm text-cyan-100/85 mt-1">
+                  Відкривай чарівні зимові картки та знаходь пари <strong>«Приклад ↔ Відповідь»</strong> і <strong>рівні величини</strong>!
+                </p>
+              </div>
+              <button onclick="App.startGame(5)" class="w-full btn-festive btn-cyan rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Шукати пари! 🃏
+              </button>
+            </div>
+
+            <!-- Гра 2: Фабрика Гірлянд -->
+            <div class="bg-gradient-to-br from-emerald-900/70 to-teal-950/85 border border-emerald-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">💡</span>
+                  <div id="stars-game2" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 mb-1">
+                  Головоломка • 100, 1000, Величини
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Фабрика Гірлянд</h3>
+                <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+                  З’єднуй лампочки у пари до <strong>100</strong>, <strong>1000</strong> та знаходь рівні одиниці часу, довжини і маси!
+                </p>
+              </div>
+              <button onclick="App.startGame(2)" class="w-full btn-festive btn-green rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Засвітити! ✨
+              </button>
+            </div>
+
+            <!-- Гра 3: Кузня Подарунків -->
+            <div class="bg-gradient-to-br from-rose-900/70 to-amber-950/85 border border-rose-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-rose-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">🎁</span>
+                  <div id="stars-game3" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/30 mb-1">
+                  Конструктор • Порядок дій та Рівняння
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Кузня Подарунків</h3>
+                <p class="text-xs sm:text-sm text-rose-100/80 mt-1">
+                  Обери правильну першу дію, проміжний крок та відповідь у <strong>виразах із дужками, рівняннях і геометрії</strong>!
+                </p>
+              </div>
+              <button onclick="App.startGame(3)" class="w-full btn-festive btn-red rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Пакувати! 🎀
+              </button>
+            </div>
+
+            <!-- Гра 4: Новорічний Експрес -->
+            <div class="bg-gradient-to-br from-purple-900/70 to-indigo-950/85 border border-purple-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-purple-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-3xl">🚂</span>
+                  <div id="stars-game4" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/30 mb-1">
+                  Експрес • Задачі 4 класу
+                </span>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-white">Новорічний Експрес</h3>
+                <p class="text-xs sm:text-sm text-purple-100/80 mt-1">
+                  Розв’яжи 8 святкових задач на <strong>рух (S, v, t)</strong>, <strong>периметр і площу</strong>, <strong>частину числа</strong> та рівняння!
+                </p>
+              </div>
+              <button onclick="App.startGame(4)" class="w-full btn-festive btn-purple rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Поїхали! 🚂
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Порада Чарівника -->
+        <div class="frost-panel rounded-2xl px-4 py-3 flex items-center gap-3">
+          <div class="text-2xl sm:text-3xl">🧙‍♂️</div>
+          <p class="text-xs sm:text-sm text-sky-100/90 leading-snug">
+            <strong class="text-amber-300">Порада Чарівника:</strong> Якщо забудеш формулу площі, периметра чи скільки грамів у кілограмі — натисни <strong>«📖 Шпаргалка»</strong> вгорі!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 1: СНІГОВИЙ ЛОВЕЦЬ (АРКАДА НА CANVAS)             -->
+    <!-- ========================================================= -->
+    <section id="game1View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-sky-300">🛷 Сніговий Ловець</h2>
+              <p class="text-xs text-sky-100/75">Рухай сани мишкою, пальцем або стрілками ⬅️ ➡️</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="g1Mode1Btn" onclick="Game1.setMode('divisible')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-300">
+              Режим 1: Ділиться без остачі
+            </button>
+            <button id="g1Mode2Btn" onclick="Game1.setMode('equals')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-sky-200 border-slate-600">
+              Режим 2: Вирази = числу
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
+          <div class="bg-slate-900/80 border border-amber-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-amber-200/80 font-bold">Твоя ціль</div>
+            <div id="g1TargetText" class="font-display font-extrabold text-sm sm:text-lg text-amber-300 mt-0.5">Діляться на 4</div>
+          </div>
+          <div class="bg-slate-900/80 border border-emerald-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-bold">Зібрано</div>
+            <div id="g1ProgressText" class="font-display font-extrabold text-base sm:text-lg text-emerald-300 mt-0.5">0 / 8</div>
+          </div>
+          <div class="bg-slate-900/80 border border-rose-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Життя</div>
+            <div id="g1LivesText" class="text-base sm:text-lg mt-0.5">❤️❤️❤️</div>
+          </div>
+        </div>
+
+        <div id="catcherContainer" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-sky-400/40 shadow-inner">
+          <canvas id="catcherCanvas"></canvas>
+
+          <div id="g1Overlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-10">
+            <div id="g1OverlayEmoji" class="text-5xl mb-2">🛷</div>
+            <h3 id="g1OverlayTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300 mb-2"></h3>
+            <p id="g1OverlayDesc" class="text-sm text-sky-100 max-w-md mb-5"></p>
+            <button id="g1StartBtn" onclick="Game1.startRun()" class="btn-festive btn-gold rounded-2xl px-7 py-3 font-display font-extrabold text-base">
+              Поїхали! ❄️
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 mt-4">
+          <button id="g1LeftBtn" class="btn-festive btn-blue rounded-2xl px-7 py-3 text-lg font-extrabold flex-1 max-w-[160px]">
+            ⬅️ Вліво
+          </button>
+          <button onclick="Game1.startRun()" class="btn-festive bg-slate-800 border border-slate-500/60 rounded-2xl px-4 py-3 text-sm font-bold text-sky-200">
+            🔄 Заново
+          </button>
+          <button id="g1RightBtn" class="btn-festive btn-blue rounded-2xl px-7 py-3 text-lg font-extrabold flex-1 max-w-[160px]">
+            Вправо ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 2: ФАБРИКА ГІРЛЯНД (ПАРИ 100, 1000, ВЕЛИЧИНИ)      -->
+    <!-- ========================================================= -->
+    <section id="game2View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-emerald-300">💡 Фабрика Гірлянд</h2>
+              <p id="g2Subtitle" class="text-xs sm:text-sm text-emerald-100/80">Знаходь пари лампочок!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="g2LevelBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Гірлянда 1 / 6
+            </span>
+            <span id="g2MistakesBadge" class="bg-slate-900/70 border border-rose-400/30 text-rose-300 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Помилки: 0
+            </span>
+          </div>
+        </div>
+
+        <div class="relative bg-slate-950/60 border border-emerald-400/25 rounded-3xl p-5 sm:p-8 mb-4 overflow-hidden">
+          <div class="absolute top-6 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-700 to-transparent opacity-80"></div>
+
+          <div class="text-center mb-5">
+            <span id="g2TaskBadge" class="inline-block text-xs uppercase tracking-wider font-extrabold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              Завдання
+            </span>
+            <div id="g2TaskDesc" class="font-display text-base sm:text-xl font-extrabold text-white mt-2"></div>
+          </div>
+
+          <div id="g2BulbsContainer" class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 pt-3 pb-2 min-h-[125px]"></div>
+        </div>
+
+        <div id="g2SolvedPairs" class="hidden flex-wrap items-center justify-center gap-2.5 mb-4"></div>
+
+        <div id="g2StatusBox" class="bg-slate-900/70 border border-sky-400/25 rounded-2xl p-3.5 text-center text-sm text-sky-100">
+          👆 Обери дві лампочки, які утворюють правильну пару!
+        </div>
+
+        <div id="g2NextArea" class="hidden mt-4 text-center">
+          <button id="g2NextBtn" onclick="Game2.nextLevel()" class="btn-festive btn-gold rounded-2xl px-8 py-3 font-display font-extrabold text-base">
+            Наступна гірлянда ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 3: КУЗНЯ ПОДАРУНКІВ (ПОРЯДОК ДІЙ / РІВНЯННЯ / P,S)-->
+    <!-- ========================================================= -->
+    <section id="game3View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-rose-300">🎁 Кузня Подарунків</h2>
+              <p class="text-xs sm:text-sm text-rose-100/80">Збери розв’язання по кроках і запакуй подарунок!</p>
+            </div>
+          </div>
+
+          <span id="g3LevelBadge" class="bg-rose-500/20 border border-rose-400/40 text-rose-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+            Подарунок 1 / 6
+          </span>
+        </div>
+
+        <div class="bg-gradient-to-br from-amber-100 to-amber-200 text-slate-900 rounded-3xl p-5 sm:p-6 text-center shadow-xl border-4 border-amber-400/80 mb-5">
+          <span id="g3OpTag" class="inline-block bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full mb-2">
+            Завдання
+          </span>
+          <div id="g3TaskExpr" class="math-expr text-xl sm:text-3xl font-black text-slate-900 my-1.5"></div>
+          <p class="text-xs sm:text-sm font-bold text-amber-900/80 mt-2">
+            Обери правильний перший крок, його результат і фінальну відповідь!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div class="bg-slate-900/75 border border-amber-400/30 rounded-2xl p-4">
+            <div class="text-center text-xs uppercase tracking-wider font-extrabold text-amber-300 mb-3">
+              1. Що робимо спочатку?
+            </div>
+            <div id="g3ColStep1" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="bg-slate-900/75 border border-sky-400/30 rounded-2xl p-4">
+            <div id="g3LabelStep2" class="text-center text-xs uppercase tracking-wider font-extrabold text-sky-300 mb-3">
+              2. Проміжний результат
+            </div>
+            <div id="g3ColStep2" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="bg-slate-900/75 border border-emerald-400/30 rounded-2xl p-4">
+            <div class="text-center text-xs uppercase tracking-wider font-extrabold text-emerald-300 mb-3">
+              3. Фінальна відповідь
+            </div>
+            <div id="g3ColAns" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-rose-400/35 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <span id="g3GiftIcon" class="text-4xl">📦</span>
+            <div>
+              <div class="text-xs font-bold text-sky-200/80">Твоя відповідь для подарунка:</div>
+              <div id="g3AssembledPreview" class="math-expr text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">?</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button id="g3CheckBtn" onclick="Game3.checkAnswer()" class="flex-1 sm:flex-none btn-festive btn-red rounded-2xl px-6 py-3 font-display font-extrabold text-sm sm:text-base">
+              Запакувати! 🎁
+            </button>
+            <button id="g3NextBtn" onclick="Game3.nextProblem()" class="hidden flex-1 sm:flex-none btn-festive btn-gold rounded-2xl px-6 py-3 font-display font-extrabold text-sm sm:text-base">
+              Далі ➡️
+            </button>
+          </div>
+        </div>
+
+        <div id="g3Feedback" class="hidden mt-4 rounded-2xl p-4 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 4: НОВОРІЧНИЙ ЕКСПРЕС (ЗАДАЧІ 4 КЛАСУ)             -->
+    <!-- ========================================================= -->
+    <section id="game4View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-purple-300">🚂 Новорічний Експрес</h2>
+              <p class="text-xs sm:text-sm text-purple-100/80">Завантаж правильний ящик у кожен із 8 вагонів!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="g4WagonBadge" class="bg-purple-500/20 border border-purple-400/40 text-purple-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Вагон 1 / 8
+            </span>
+            <span id="g4ComboBadge" class="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              🔥 Комбо x1
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-purple-400/30 rounded-2xl p-4 mb-5">
+          <div class="flex items-center justify-between text-xs font-bold text-sky-200 mb-2">
+            <span>🏔️ Майстерня</span>
+            <span id="g4TopicTag" class="bg-purple-600/40 border border-purple-400/40 px-2.5 py-0.5 rounded-full text-purple-100">Тема</span>
+            <span>🎄 Новорічна Площа</span>
+          </div>
+          <div class="relative h-10 flex items-center">
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="g4TrackFill" class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500" style="width: 10%;"></div>
+            </div>
+            <div id="g4TrainIcon" class="absolute text-2xl sm:text-3xl train-chug transition-all duration-500" style="left: 4%;">🚂</div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-indigo-900/80 to-purple-950/90 border-2 border-purple-400/50 rounded-3xl p-5 sm:p-7 text-center mb-5 shadow-lg">
+          <div id="g4PromptText" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-200 mb-2">Задача:</div>
+          <div id="g4QuestionExpr" class="text-lg sm:text-2xl font-extrabold text-amber-200 leading-relaxed"></div>
+        </div>
+
+        <div id="g4OptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4"></div>
+
+        <div id="g4ExplainBox" class="hidden rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="g4ExplainIcon" class="text-2xl">🧙‍♂️</span>
+            <div>
+              <div id="g4ExplainTitle" class="font-display font-extrabold text-base"></div>
+              <div id="g4ExplainText" class="text-sm text-slate-100 mt-0.5 leading-relaxed"></div>
+            </div>
+          </div>
+          <button id="g4NextBtn" onclick="Game4.nextQuestion()" class="w-full sm:w-auto btn-festive btn-gold rounded-2xl px-6 py-2.5 font-display font-extrabold text-sm whitespace-nowrap">
+            Наступний вагон ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 5: СНІГОВЕ МЕМОРІ (КАРТКИ ПАМ'ЯТІ — НОВА ГРА!)    -->
+    <!-- ========================================================= -->
+    <section id="game5View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-cyan-300">🧠 Снігове Меморі</h2>
+              <p class="text-xs sm:text-sm text-cyan-100/80">Відкривай по 2 картки та знаходь пару «Приклад ↔ Відповідь»!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="g5Deck1Btn" onclick="Game5.setDeck('mult')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-cyan-500 text-slate-950 border-cyan-200">
+              Колода 1: Множення/Ділення (12)
+            </button>
+            <button id="g5Deck2Btn" onclick="Game5.setDeck('big')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-cyan-200 border-slate-600">
+              Колода 2: Велика гра (16)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+          <div class="bg-slate-900/80 border border-cyan-400/40 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-cyan-200/80 font-bold">Знайдено пар</div>
+            <div id="g5PairsText" class="font-display font-extrabold text-base sm:text-lg text-emerald-300">0 / 6</div>
+          </div>
+          <div class="bg-slate-900/80 border border-amber-400/40 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-amber-200/80 font-bold">Ходів зроблено</div>
+            <div id="g5MovesText" class="font-display font-extrabold text-base sm:text-lg text-amber-300">0</div>
+          </div>
+          <div class="bg-slate-900/80 border border-sky-400/40 rounded-2xl p-2.5 text-center flex items-center justify-center">
+            <button onclick="Game5.startGame()" class="btn-festive btn-cyan rounded-xl px-4 py-1.5 text-xs sm:text-sm font-extrabold">
+              🔄 Перемішати
+            </button>
+          </div>
+        </div>
+
+        <!-- Сітка карток -->
+        <div id="g5Board" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 6: СНІЖКОВИЙ ТИР (АРКАДНА СТРІЛЯЛКА — НОВА ГРА!)  -->
+    <!-- ========================================================= -->
+    <section id="game6View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-orange-300">🎯 Сніжковий Тир</h2>
+              <p class="text-xs sm:text-sm text-orange-100/80">Натисни (тапни) по сніговику з правильною відповіддю, щоб кинути в нього сніжкою!</p>
+            </div>
+          </div>
+
+          <button onclick="Game6.startRun()" class="btn-festive bg-slate-800 border border-slate-500/60 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-sky-200">
+            🔄 Заново
+          </button>
+        </div>
+
+        <!-- Панель завдання тиру -->
+        <div class="grid grid-cols-12 gap-2 sm:gap-3 mb-3 items-stretch">
+          <div class="col-span-12 sm:col-span-6 bg-gradient-to-r from-amber-500/25 to-orange-500/25 border-2 border-amber-400/60 rounded-2xl p-2.5 sm:p-3 text-center flex flex-col justify-center">
+            <div class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Приклад для пострілу</div>
+            <div id="g6ExprText" class="math-expr font-black text-xl sm:text-3xl text-amber-300 mt-0.5">?</div>
+          </div>
+          <div class="col-span-6 sm:col-span-3 bg-slate-900/80 border border-emerald-400/40 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-bold">Влучань</div>
+            <div id="g6ScoreText" class="font-display font-extrabold text-lg text-emerald-300">0 / 10</div>
+          </div>
+          <div class="col-span-6 sm:col-span-3 bg-slate-900/80 border border-rose-400/40 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Сніжки (життя)</div>
+            <div id="g6LivesText" class="text-base sm:text-lg">❤️❤️❤️</div>
+          </div>
+        </div>
+
+        <!-- Арена Сніжкового Тиру -->
+        <div id="shooterContainer" class="relative w-full h-[350px] sm:h-[420px] rounded-2xl overflow-hidden border-2 border-orange-400/45 shadow-inner">
+          <canvas id="shooterCanvas"></canvas>
+
+          <div id="g6Overlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-10">
+            <div id="g6OverlayEmoji" class="text-5xl mb-2 animate-float">⛄🎯</div>
+            <h3 id="g6OverlayTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300 mb-2">
+              Сніжковий Тир відкрито!
+            </h3>
+            <p id="g6OverlayDesc" class="text-sm text-sky-100 max-w-md mb-5">
+              По галявині катаються 4 веселих сніговики з табличками. Обчисли приклад угорі та влучи сніжкою у <strong>правильного сніговика</strong>! Потрібно 10 влучань.
+            </p>
+            <button id="g6StartBtn" onclick="Game6.startRun()" class="btn-festive btn-orange rounded-2xl px-8 py-3 font-display font-extrabold text-base">
+              Почати гру! ❄️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 7: СТРИБКИ САНТИ (2D-ПЛАТФОРМЕР ІЗ 3 РІВНЯМИ!)    -->
+    <!-- ========================================================= -->
+    <section id="game7View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-5">
+        <!-- Шапка платформера + вибір рівня -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">🎅 Стрибки Діда Мороза</h2>
+              <p class="text-xs text-sky-100/80">Рух: ⬅️ ➡️ або A/D • Подвійний стрибок: Пробіл / ⬆️ / W</p>
+            </div>
+          </div>
+
+          <!-- Перемикач режиму -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="g7ModeMathBtn" onclick="Game7.setMode('math')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-amber-500 text-slate-950 border-amber-200">
+              🧙‍♂️ З Магічними Брамами
+            </button>
+            <button id="g7ModeFreeBtn" onclick="Game7.setMode('free')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-amber-200 border-slate-600">
+              🎮 Вільний режим
+            </button>
+          </div>
+        </div>
+
+        <!-- Селектор 3 рівнів! -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button id="g7LvlBtn0" onclick="Game7.selectLevel(0)" class="rounded-2xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-extrabold border-2 transition flex items-center justify-center gap-1.5 bg-emerald-600/80 border-emerald-300 text-white">
+            <span>🌲</span><span class="truncate">Рівень 1: Ліс</span><span id="g7LvlCheck0" class="hidden">✅</span>
+          </button>
+          <button id="g7LvlBtn1" onclick="Game7.selectLevel(1)" class="rounded-2xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-extrabold border-2 transition flex items-center justify-center gap-1.5 bg-slate-800/80 border-slate-600 text-sky-200">
+            <span>🏔️</span><span class="truncate">Рівень 2: Вершини</span><span id="g7LvlCheck1" class="hidden">✅</span>
+          </button>
+          <button id="g7LvlBtn2" onclick="Game7.selectLevel(2)" class="rounded-2xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-extrabold border-2 transition flex items-center justify-center gap-1.5 bg-slate-800/80 border-slate-600 text-amber-200">
+            <span>🏰</span><span class="truncate">Рівень 3: Майстерня</span><span id="g7LvlCheck2" class="hidden">✅</span>
+          </button>
+        </div>
+
+        <!-- Статистика поточного рівня -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
+          <div class="bg-slate-900/80 border border-rose-400/40 rounded-2xl p-2 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Подарунки</div>
+            <div id="g7GiftsText" class="font-display font-extrabold text-sm sm:text-lg text-amber-300">🎁 0 / 10</div>
+          </div>
+          <div class="bg-slate-900/80 border border-sky-400/40 rounded-2xl p-2 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-sky-200/80 font-bold">Магічні Брами</div>
+            <div id="g7GatesText" class="font-display font-extrabold text-sm sm:text-lg text-sky-300">🔮 0 / 2</div>
+          </div>
+          <div class="bg-slate-900/80 border border-emerald-400/40 rounded-2xl p-2 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-bold">Маршрут</div>
+            <div id="g7ProgressText" class="font-display font-extrabold text-sm sm:text-lg text-emerald-300">🏁 0%</div>
+          </div>
+        </div>
+
+        <!-- Ігрова арена Canvas -->
+        <div id="santaContainer" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-inner">
+          <canvas id="santaCanvas"></canvas>
+
+          <!-- Стартовий / міжрівневий оверлей -->
+          <div id="g7StartOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-10">
+            <div id="g7StartEmoji" class="text-5xl mb-2 animate-float">🎅🌲</div>
+            <h3 id="g7StartTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300 mb-2">
+              Рівень 1: Засніжений Ліс
+            </h3>
+            <p id="g7StartDesc" class="text-xs sm:text-sm text-sky-100 max-w-md mb-5"></p>
+            <div class="flex flex-wrap gap-3 justify-center">
+              <button id="g7StartBtn" onclick="Game7.startRun()" class="btn-festive btn-gold rounded-2xl px-8 py-3 font-display font-extrabold text-base">
+                Почати рівень! 🎄
+              </button>
+              <button id="g7NextLvlOverlayBtn" onclick="Game7.goToNextLevel()" class="hidden btn-festive btn-green rounded-2xl px-7 py-3 font-display font-extrabold text-base">
+                Наступний рівень ➡️
+              </button>
+            </div>
+          </div>
+
+          <!-- Оверлей Магічної Брами -->
+          <div id="g7GateOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 animate-pop">
+            <div class="bg-gradient-to-b from-indigo-900/95 to-slate-900/95 border-2 border-sky-400/70 rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl">
+              <div class="inline-flex items-center gap-1.5 bg-sky-500/25 border border-sky-300/40 text-sky-200 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                🔮 Магічна Брама (4 клас)
+              </div>
+              <p id="g7GatePrompt" class="text-xs sm:text-sm font-bold text-sky-100 mb-1"></p>
+              <div id="g7GateExpr" class="math-expr text-xl sm:text-3xl font-black text-amber-300 my-2.5 leading-snug"></div>
+              <div id="g7GateOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3"></div>
+              <div id="g7GateHint" class="hidden mt-3 text-xs sm:text-sm font-bold text-rose-200 bg-rose-950/70 border border-rose-400/40 rounded-xl p-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопки керування поза Canvas -->
+        <div class="flex items-center justify-between gap-2 sm:gap-4 mt-4">
+          <div class="flex items-center gap-2 sm:gap-3 flex-1">
+            <button id="g7LeftBtn" class="btn-festive btn-blue rounded-2xl py-3 px-4 sm:px-6 text-base sm:text-lg font-extrabold flex-1 max-w-[130px]" aria-label="Вліво">
+              ⬅️
+            </button>
+            <button id="g7RightBtn" class="btn-festive btn-blue rounded-2xl py-3 px-4 sm:px-6 text-base sm:text-lg font-extrabold flex-1 max-w-[130px]" aria-label="Вправо">
+              ➡️
+            </button>
+          </div>
+
+          <button onclick="Game7.startRun()" class="btn-festive bg-slate-800 border border-slate-500/60 rounded-2xl px-3.5 py-3 text-xs sm:text-sm font-bold text-sky-200" title="Почати рівень заново">
+            🔄 Заново
+          </button>
+
+          <button id="g7JumpBtn" class="btn-festive btn-gold rounded-2xl py-3 px-5 sm:px-8 text-sm sm:text-base font-display font-extrabold min-w-[120px] sm:min-w-[160px]" aria-label="Стрибок">
+            ⬆️ Стрибок
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО: ШПАРГАЛКА ЧАРІВНИКА (ТЕОРІЯ 4 КЛАС)        -->
+  <!-- ========================================================= -->
+  <div id="theoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="frost-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border-2 border-sky-400/40 animate-pop">
+      <div class="px-5 py-4 bg-slate-900/80 border-b border-sky-400/25 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📖</span>
+          <h3 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">Шпаргалка Чарівника (4 клас)</h3>
+        </div>
+        <button onclick="App.closeTheory()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-sky-50 leading-relaxed">
+        <!-- Блок 1: Порядок дій -->
+        <div class="bg-sky-950/60 border border-sky-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-sky-300 text-base mb-1.5">1. Порядок дій у виразах</h4>
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>Спочатку виконуємо дії у <strong>дужках ( )</strong>.</li>
+            <li>Далі — <strong>множення (×)</strong> та <strong>ділення (:)</strong> зліва направо.</li>
+            <li>Останніми — <strong>додавання (+)</strong> та <strong>віднімання (−)</strong> зліва направо.</li>
+          </ol>
+        </div>
+
+        <!-- Блок 2: Периметр і площа -->
+        <div class="bg-emerald-950/50 border border-emerald-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-emerald-300 text-base mb-1.5">2. Периметр (P) і Площа (S)</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Периметр прямокутника</strong> (сума всіх сторін): <strong class="text-amber-300">P = (a + b) × 2</strong></li>
+            <li><strong>Площа прямокутника</strong>: <strong class="text-amber-300">S = a × b</strong> (вимірюється у см², м²)</li>
+            <li><strong>Квадрат</strong> зі стороною <em>a</em>: <strong class="text-amber-300">P = a × 4</strong>, <strong class="text-amber-300">S = a × a</strong></li>
+          </ul>
+        </div>
+
+        <!-- Блок 3: Швидкість, час, відстань -->
+        <div class="bg-purple-950/50 border border-purple-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-purple-300 text-base mb-1.5">3. Задачі на рух (S, v, t)</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Відстань (S)</strong> = швидкість × час → <strong class="text-amber-300">S = v × t</strong></li>
+            <li><strong>Швидкість (v)</strong> = відстань : час → <strong class="text-amber-300">v = S : t</strong></li>
+            <li><strong>Час (t)</strong> = відстань : швидкість → <strong class="text-amber-300">t = S : v</strong></li>
+          </ul>
+        </div>
+
+        <!-- Блок 4: Одиниці вимірювання та рівняння -->
+        <div class="bg-rose-950/50 border border-rose-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-rose-300 text-base mb-1.5">4. Одиниці вимірювання та частина числа</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="bg-slate-900/65 rounded-xl p-2.5">
+              • <strong>1 км</strong> = 1000 м<br/>
+              • <strong>1 м</strong> = 10 дм = 100 см<br/>
+              • <strong>1 кг</strong> = 1000 г • <strong>1 ц</strong> = 100 кг
+            </div>
+            <div class="bg-slate-900/65 rounded-xl p-2.5">
+              • <strong>1 год</strong> = 60 хв • <strong>1 хв</strong> = 60 с<br/>
+              • <strong>1 доба</strong> = 24 год<br/>
+              • Щоб знайти <strong>1/4 від 20</strong> → діли на 4: <strong>20 : 4 = 5</strong>!
+            </div>
+          </div>
+      <div class="px-5 py-3 bg-slate-900/80 border-t border-sky-400/25 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="App.downloadHtml()" class="btn-festive btn-green rounded-xl px-4 py-2 font-display font-extrabold text-xs sm:text-sm">
+          💾 Завантажити HTML
+        </button>
+        <button onclick="App.closeTheory()" class="btn-festive btn-gold rounded-xl px-6 py-2 font-display font-extrabold text-sm">
+          Зрозуміло, до гри! ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО: ПІДСУМОК МІНІГРИ / НОВОРІЧНИЙ ДИПЛОМ      -->
+  <!-- ========================================================= -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="frost-panel rounded-3xl max-w-md w-full p-6 text-center border-2 border-amber-400/60 animate-pop">
+      <div id="resEmoji" class="text-6xl mb-3 animate-float">🏆</div>
+      <h3 id="resTitle" class="font-display font-black text-2xl text-amber-300 mb-1">Чудова робота!</h3>
+      <div id="resStars" class="text-3xl tracking-widest my-2">⭐⭐⭐</div>
+      <p id="resMessage" class="text-sm text-sky-100 mb-5"></p>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="resReplayBtn" class="btn-festive btn-blue rounded-2xl px-5 py-2.5 font-display font-extrabold text-sm">
+          🔄 Зіграти ще
+        </button>
+        <button onclick="App.closeResultAndHub()" class="btn-festive btn-gold rounded-2xl px-5 py-2.5 font-display font-extrabold text-sm">
+          🎄 До Ялинки
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ОСНОВНА ЛОГІКА ГРИ (JAVASCRIPT)                           -->
+  <!-- ========================================================= -->
+  <script>
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ===========================================================
+       1. СИНТЕЗАТОР СВЯТКОВИХ ЗВУКІВ (TONE.JS)
+       =========================================================== */
+    const SoundEngine = {
+      enabled: true,
+      ready: false,
+      synth: null,
+
+      init() {
+        if (this.ready) return;
+        try {
+          if (typeof Tone !== 'undefined') {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.015, decay: 0.24, sustain: 0.14, release: 0.55 }
+            }).toDestination();
+            this.synth.volume.value = -8;
+            this.ready = true;
+          }
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      async ensureStarted() {
+        try {
+          this.init();
+          if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+        } catch (err) {}
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        document.getElementById('soundToggleBtn').textContent = this.enabled ? '🔊' : '🔇';
+        if (this.enabled) this.playClick();
+      },
+
+      playClick() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try { if (this.synth) this.synth.triggerAttackRelease('E6', '32n'); } catch (e) {}
+      },
+
+      playThrow() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try { if (this.synth) this.synth.triggerAttackRelease('C5', '32n'); } catch (e) {}
+      },
+
+      playSuccess() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('C5', '16n', now);
+          this.synth.triggerAttackRelease('E5', '16n', now + 0.08);
+          this.synth.triggerAttackRelease('G5', '16n', now + 0.16);
+          this.synth.triggerAttackRelease('C6', '8n', now + 0.24);
+        } catch (e) {}
+      },
+
+      playError() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('G3', '16n', now);
+          this.synth.triggerAttackRelease('Eb3', '8n', now + 0.1);
+        } catch (e) {}
+      },
+
+      playWinMelody() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          const notes = [
+            ['E5', 0], ['E5', 0.16], ['E5', 0.32],
+            ['E5', 0.6], ['E5', 0.76], ['E5', 0.92],
+            ['E5', 1.2], ['G5', 1.36], ['C5', 1.52], ['D5', 1.68], ['E5', 1.84]
+          ];
+          const now = Tone.now();
+          notes.forEach(([note, offset]) => {
+            this.synth.triggerAttackRelease(note, '8n', now + offset);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /* ===========================================================
+       2. ФОНОВИЙ CANVAS: СНІГОПАД ТА ФЕЄРВЕРКИ
+       =========================================================== */
+    const SnowBackground = {
+      canvas: null,
+      ctx: null,
+      flakes: [],
+      particles: [],
+
+      init() {
+        this.canvas = document.getElementById('bgCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        this.flakes = [];
+        for (let i = 0; i < 95; i++) {
+          this.flakes.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            r: Math.random() * 2.8 + 1,
+            speedY: Math.random() * 1.1 + 0.4,
+            speedX: Math.random() * 0.6 - 0.3,
+            opacity: Math.random() * 0.65 + 0.25
+          });
+        }
+        this.loop();
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      launchFireworks(burstCount = 5) {
+        const colors = ['#fde047', '#fb7185', '#38bdf8', '#34d399', '#c084fc'];
+        for (let b = 0; b < burstCount; b++) {
+          setTimeout(() => {
+            const cx = Math.random() * (this.canvas.width * 0.7) + this.canvas.width * 0.15;
+            const cy = Math.random() * (this.canvas.height * 0.45) + 60;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 36; i++) {
+              const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+              const speed = Math.random() * 4.5 + 1.5;
+              this.particles.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                decay: Math.random() * 0.018 + 0.012,
+                color,
+                size: Math.random() * 3 + 2
+              });
+            }
+          }, b * 340);
+        }
+      },
+
+      loop() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        for (const f of this.flakes) {
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.y * 0.01) * 0.3;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(241, 245, 249, ${f.opacity})`;
+          ctx.fill();
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /* ===========================================================
+       3. ГОЛОВНИЙ КОНТРОЛЕР ПРОГРЕСУ ТА ІНТЕРФЕЙСУ (APP)
+       =========================================================== */
+    const App = {
+      state: {
+        score: 0,
+        stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
+        currentGame: 0
+      },
+
+      // 21 прикраса на ялинці!
+      ornamentSlots: [
+        { x: 130, y: 78,  color: '#fb7185' },
+        { x: 112, y: 102, color: '#38bdf8' },
+        { x: 148, y: 104, color: '#fde047' },
+        { x: 98,  y: 130, color: '#c084fc' },
+        { x: 130, y: 126, color: '#34d399' },
+        { x: 162, y: 132, color: '#fb923c' },
+        { x: 92,  y: 160, color: '#fde047' },
+        { x: 120, y: 158, color: '#fb7185' },
+        { x: 146, y: 162, color: '#38bdf8' },
+        { x: 172, y: 168, color: '#34d399' },
+        { x: 80,  y: 192, color: '#c084fc' },
+        { x: 108, y: 190, color: '#fde047' },
+        { x: 136, y: 192, color: '#fb923c' },
+        { x: 164, y: 194, color: '#fb7185' },
+        { x: 186, y: 204, color: '#38bdf8' },
+        { x: 66,  y: 234, color: '#34d399' },
+        { x: 92,  y: 228, color: '#fb7185' },
+        { x: 118, y: 234, color: '#38bdf8' },
+        { x: 144, y: 230, color: '#fde047' },
+        { x: 170, y: 234, color: '#c084fc' },
+        { x: 196, y: 236, color: '#fb923c' }
+      ],
+
+      init() {
+        this.updateUI();
+        this.showHub();
+      },
+
+      getTotalStars() {
+        let sum = 0;
+        for (let i = 1; i <= 7; i++) sum += this.state.stars[i];
+        return sum;
+      },
+
+      addScore(points) {
+        this.state.score += points;
+        this.updateUI();
+      },
+
+      awardStars(gameNum, earnedStars, message) {
+        if (earnedStars > this.state.stars[gameNum]) {
+          this.state.stars[gameNum] = earnedStars;
+        }
+        this.updateUI();
+        SoundEngine.playWinMelody();
+        SnowBackground.launchFireworks(3);
+
+        const modal = document.getElementById('resultModal');
+        document.getElementById('resEmoji').textContent = earnedStars === 3 ? '🏆' : earnedStars === 2 ? '🎉' : '🎄';
+        document.getElementById('resTitle').textContent = earnedStars === 3 ? 'Супер! Максимум зірок!' : 'Місію виконано!';
+        document.getElementById('resStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+        document.getElementById('resMessage').innerHTML = message;
+
+        const replayBtn = document.getElementById('resReplayBtn');
+        replayBtn.textContent = '🔄 Зіграти ще';
+        replayBtn.onclick = () => {
+          modal.classList.add('hidden');
+          this.startGame(gameNum);
+        };
+        modal.classList.remove('hidden');
+      },
+
+      closeResultAndHub() {
+        document.getElementById('resultModal').classList.add('hidden');
+        this.showHub();
+      },
+
+      updateUI() {
+        const totalStars = this.getTotalStars();
+        document.getElementById('headerStars').textContent = `${totalStars} / 21`;
+        document.getElementById('headerScore').textContent = this.state.score;
+
+        for (let i = 1; i <= 7; i++) {
+          const s = this.state.stars[i];
+          const el = document.getElementById(`stars-game${i}`);
+          if (el) el.textContent = '⭐'.repeat(s) + '☆'.repeat(3 - s);
+        }
+
+        const percent = Math.round((totalStars / 21) * 100);
+        document.getElementById('treeProgressText').textContent = `${percent}% (${totalStars} прикрас)`;
+        document.getElementById('treeProgressBar').style.width = `${percent}%`;
+        this.renderTreeOrnaments(totalStars);
+
+        const celebText = document.getElementById('celebrateBtnText');
+        if (totalStars >= 6) {
+          celebText.textContent = '🎆 Запалити Ялинку та отримати Диплом!';
+        } else {
+          celebText.textContent = `Запалити Ялинку! (потрібно ще ${6 - totalStars} ⭐)`;
+        }
+      },
+
+      renderTreeOrnaments(count) {
+        const layer = document.getElementById('treeOrnamentsLayer');
+        const garland = document.getElementById('treeGarland');
+        const topStar = document.getElementById('treeTopStar');
+        const starHalo = document.getElementById('treeStarHalo');
+
+        layer.innerHTML = '';
+        garland.setAttribute('opacity', count >= 3 ? '0.95' : '0.2');
+
+        if (count >= 6) {
+          topStar.setAttribute('fill', '#fde047');
+          topStar.setAttribute('stroke', '#f59e0b');
+          starHalo.setAttribute('opacity', '0.95');
+        } else {
+          topStar.setAttribute('fill', '#64748b');
+          topStar.setAttribute('stroke', '#cbd5e1');
+          starHalo.setAttribute('opacity', '0');
+        }
+
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let i = 0; i < Math.min(count, this.ornamentSlots.length); i++) {
+          const slot = this.ornamentSlots[i];
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('cx', slot.x);
+          circle.setAttribute('cy', slot.y);
+          circle.setAttribute('r', '7.5');
+          circle.setAttribute('fill', slot.color);
+          circle.setAttribute('stroke', '#ffffff');
+          circle.setAttribute('stroke-width', '1.6');
+          layer.appendChild(circle);
+
+          const shine = document.createElementNS(ns, 'circle');
+          shine.setAttribute('cx', slot.x - 2.2);
+          shine.setAttribute('cy', slot.y - 2.2);
+          shine.setAttribute('r', '2');
+          shine.setAttribute('fill', '#ffffff');
+          shine.setAttribute('opacity', '0.85');
+          layer.appendChild(shine);
+        }
+      },
+
+      stopAllLoops() {
+        Game1.stop();
+        Game6.stop();
+        Game7.stop();
+      },
+
+      showHub() {
+        this.stopAllLoops();
+        this.state.currentGame = 0;
+        ['hubView', 'game1View', 'game2View', 'game3View', 'game4View', 'game5View', 'game6View', 'game7View'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(id).classList.remove('flex');
+        });
+        document.getElementById('hubView').classList.remove('hidden');
+        this.updateUI();
+      },
+
+      startGame(num) {
+        SoundEngine.playClick();
+        this.stopAllLoops();
+        this.state.currentGame = num;
+
+        ['hubView', 'game1View', 'game2View', 'game3View', 'game4View', 'game5View', 'game6View', 'game7View'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(id).classList.remove('flex');
+        });
+
+        const view = document.getElementById(`game${num}View`);
+        view.classList.remove('hidden');
+        view.classList.add('flex');
+
+        if (num === 1) Game1.init();
+        if (num === 2) Game2.init();
+        if (num === 3) Game3.init();
+        if (num === 4) Game4.init();
+        if (num === 5) Game5.init();
+        if (num === 6) Game6.init();
+        if (num === 7) Game7.init();
+      },
+
+      openTheory() {
+        SoundEngine.playClick();
+        document.getElementById('theoryModal').classList.remove('hidden');
+      },
+
+      closeTheory() {
+        SoundEngine.playClick();
+        document.getElementById('theoryModal').classList.add('hidden');
+      },
+
+      downloadHtml() {
+        try {
+          // Клонуємо сторінку та приховуємо відкриті модальні вікна перед збереженням
+          const clone = document.documentElement.cloneNode(true);
+          const theory = clone.querySelector('#theoryModal');
+          if (theory) theory.classList.add('hidden');
+          const resModal = clone.querySelector('#resultModal');
+          if (resModal) resModal.classList.add('hidden');
+          const toast = clone.querySelector('#toastContainer');
+          if (toast) toast.innerHTML = '';
+
+          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'grade4.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.showToast('Файл grade4.html завантажується! 💾', 'success');
+        } catch (err) {
+          this.showToast('Якщо завантаження заблоковано, скопіюй код у вкладці Code.', 'warn');
+        }
+      },
+
+      openDiploma() {
+        const total = this.getTotalStars();
+        if (total < 6) {
+          SoundEngine.playError();
+          this.showToast(`Збери хоча б 6 ⭐ у мінііграх, щоб запалити Ялинку! Зараз у тебе ${total} ⭐.`, 'warn');
+          return;
+        }
+        SoundEngine.playWinMelody();
+        SnowBackground.launchFireworks(7);
+
+        let rank = 'Сніговий Помічник ⛄';
+        if (total >= 18) rank = 'Гранд-Чемпіон Новорічної Математики 👑';
+        else if (total >= 13) rank = 'Суперчарівник 4 Класу 🧙‍♂️';
+        else if (total >= 9) rank = 'Майстер Обчислень ✨';
+
+        const modal = document.getElementById('resultModal');
+        document.getElementById('resEmoji').textContent = '🎄🎆';
+        document.getElementById('resTitle').textContent = 'Ялинка засяяла!';
+        document.getElementById('resStars').textContent = `⭐ ${total} / 21 • ❄️ ${this.state.score} балів`;
+        document.getElementById('resMessage').innerHTML = `
+          Вітаємо з Новим Роком! Твоє почесне звання:<br/>
+          <strong class="text-amber-300 text-base block mt-1">${rank}</strong>
+          <span class="block mt-2 text-xs text-sky-200">Ти чудово впорався із задачами, рівняннями, величинами та пригодами Санти!</span>
+        `;
+        const replayBtn = document.getElementById('resReplayBtn');
+        replayBtn.textContent = '🎆 Ще феєрверк!';
+        replayBtn.onclick = () => {
+          SoundEngine.playSuccess();
+          SnowBackground.launchFireworks(5);
+        };
+        modal.classList.remove('hidden');
+      },
+
+      showToast(text, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const div = document.createElement('div');
+        const colors = {
+          info: 'bg-sky-900/95 border-sky-400 text-sky-50',
+          success: 'bg-emerald-900/95 border-emerald-400 text-emerald-50',
+          warn: 'bg-amber-900/95 border-amber-400 text-amber-50',
+          error: 'bg-rose-900/95 border-rose-400 text-rose-50'
+        };
+        div.className = `${colors[type] || colors.info} border rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl animate-pop`;
+        div.textContent = text;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => div.remove(), 300);
+        }, 2800);
+      }
+    };
+
+    /* ===========================================================
+       4. МІНІГРА 1: СНІГОВИЙ ЛОВЕЦЬ (4 КЛАС, СПОКІЙНИЙ ТЕМП)
+       =========================================================== */
+    const Game1 = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      lastTime: 0,
+      running: false,
+      mode: 'divisible',
+      width: 600,
+      height: 400,
+      sleigh: { x: 250, w: 112, h: 40, speed: 390 },
+      keys: { left: false, right: false },
+      items: [],
+      popups: [],
+      spawnTimer: 0,
+      caught: 0,
+      goal: 8,
+      lives: 3,
+      currentSet: null,
+      listenersAttached: false,
+
+      divisibleSets: [
+        {
+          target: 'Діляться на 4',
+          sleighLabel: ': 4',
+          good: ['12', '16', '20', '24', '28', '32', '36', '40', '44', '48'],
+          bad:  ['10', '14', '18', '22', '25', '27', '30', '34', '38', '42']
+        },
+        {
+          target: 'Діляться на 6',
+          sleighLabel: ': 6',
+          good: ['12', '18', '24', '30', '36', '42', '48', '54', '60', '66'],
+          bad:  ['14', '16', '20', '22', '28', '32', '38', '40', '45', '50']
+        },
+        {
+          target: 'Діляться на 5',
+          sleighLabel: ': 5',
+          good: ['15', '25', '30', '45', '50', '65', '75', '80', '95', '100'],
+          bad:  ['12', '18', '24', '32', '41', '53', '64', '72', '86', '99']
+        }
+      ],
+
+      equalsSets: [
+        {
+          target: 'Вирази = 24',
+          sleighLabel: '= 24',
+          good: ['6 × 4', '3 × 8', '48 : 2', '72 : 3', '30 − 6', '15 + 9', '12 × 2', '240 : 10'],
+          bad:  ['6 × 5', '4 × 7', '36 : 2', '18 + 8', '50 − 24', '3 × 9', '28 − 6', '40 : 2']
+        },
+        {
+          target: 'Вирази = 36',
+          sleighLabel: '= 36',
+          good: ['6 × 6', '4 × 9', '72 : 2', '18 × 2', '40 − 4', '27 + 9', '360 : 10', '12 × 3'],
+          bad:  ['6 × 7', '4 × 8', '54 : 2', '20 + 18', '50 − 12', '9 × 3', '42 − 8', '15 × 2']
+        },
+        {
+          target: 'Вирази = 100',
+          sleighLabel: '= 100',
+          good: ['25 × 4', '50 × 2', '20 × 5', '65 + 35', '140 − 40', '200 : 2', '78 + 22', '10 × 10'],
+          bad:  ['25 × 3', '45 + 45', '150 − 40', '30 × 3', '64 + 26', '80 + 15', '12 × 8', '90 + 20']
+        }
+      ],
+
+      init() {
+        this.canvas = document.getElementById('catcherCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        if (!this.listenersAttached) {
+          this.attachListeners();
+          this.listenersAttached = true;
+        }
+        this.setMode(this.mode);
+      },
+
+      resize() {
+        const container = document.getElementById('catcherContainer');
+        if (!container || !this.canvas) return;
+        const rect = container.getBoundingClientRect();
+        this.width = Math.max(300, Math.floor(rect.width));
+        this.height = Math.max(320, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.sleigh.w = Math.min(122, Math.max(94, this.width * 0.18));
+        this.sleigh.x = Math.min(this.sleigh.x, this.width - this.sleigh.w);
+        this.draw();
+      },
+
+      attachListeners() {
+        window.addEventListener('resize', () => {
+          if (App.state.currentGame === 1) this.resize();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (App.state.currentGame !== 1) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
+        });
+
+        const movePointer = (clientX) => {
+          if (!this.running) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          this.sleigh.x = Math.max(4, Math.min(this.width - this.sleigh.w - 4, relX - this.sleigh.w / 2));
+        };
+        this.canvas.addEventListener('mousemove', (e) => movePointer(e.clientX));
+        this.canvas.addEventListener('touchstart', (e) => { if (e.touches.length) movePointer(e.touches[0].clientX); }, { passive: true });
+        this.canvas.addEventListener('touchmove', (e) => { if (e.touches.length) movePointer(e.touches[0].clientX); }, { passive: true });
+
+        const bindHold = (id, dir) => {
+          const btn = document.getElementById(id);
+          const on = () => { this.keys[dir] = true; };
+          const off = () => { this.keys[dir] = false; };
+          btn.addEventListener('mousedown', on);
+          btn.addEventListener('mouseup', off);
+          btn.addEventListener('mouseleave', off);
+          btn.addEventListener('touchstart', (e) => { e.preventDefault(); on(); });
+          btn.addEventListener('touchend', off);
+          btn.addEventListener('touchcancel', off);
+        };
+        bindHold('g1LeftBtn', 'left');
+        bindHold('g1RightBtn', 'right');
+      },
+
+      pickSet() {
+        const list = this.mode === 'divisible' ? this.divisibleSets : this.equalsSets;
+        this.currentSet = list[Math.floor(Math.random() * list.length)];
+      },
+
+      setMode(newMode) {
+        this.stop();
+        this.mode = newMode;
+        this.pickSet();
+
+        const btn1 = document.getElementById('g1Mode1Btn');
+        const btn2 = document.getElementById('g1Mode2Btn');
+        const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-300';
+        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-sky-200 border-slate-600';
+
+        btn1.className = newMode === 'divisible' ? activeCls : idleCls;
+        btn2.className = newMode === 'equals' ? activeCls : idleCls;
+
+        document.getElementById('g1TargetText').textContent = this.currentSet.target;
+        document.getElementById('g1OverlayEmoji').textContent = '🛷';
+        document.getElementById('g1OverlayTitle').textContent = `Ціль: ${this.currentSet.target}!`;
+        document.getElementById('g1OverlayDesc').innerHTML = newMode === 'divisible'
+          ? `Лови сніжки з числами, які <strong>${this.currentSet.target.toLowerCase()}</strong> без остачі! Уникай інших чисел.`
+          : `Обчислюй вираз на сніжці та лови лише ті, що дають <strong class="text-amber-300">${this.currentSet.sleighLabel}</strong>!`;
+
+        document.getElementById('g1StartBtn').textContent = 'Поїхали! ❄️';
+        document.getElementById('g1Overlay').classList.remove('hidden');
+        this.updateHUD();
+        this.draw();
+      },
+
+      startRun() {
+        SoundEngine.playClick();
+        this.pickSet();
+        document.getElementById('g1TargetText').textContent = this.currentSet.target;
+        this.stop();
+        this.running = true;
+        this.items = [];
+        this.popups = [];
+        this.caught = 0;
+        this.lives = 3;
+        this.spawnTimer = 0.45;
+        this.lastTime = performance.now();
+        this.sleigh.x = (this.width - this.sleigh.w) / 2;
+        document.getElementById('g1Overlay').classList.add('hidden');
+        this.updateHUD();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      stop() {
+        this.running = false;
+        if (this.animId) { cancelAnimationFrame(this.animId); this.animId = null; }
+      },
+
+      updateHUD() {
+        document.getElementById('g1ProgressText').textContent = `${this.caught} / ${this.goal}`;
+        document.getElementById('g1LivesText').textContent = '❤️'.repeat(Math.max(0, this.lives)) + '🖤'.repeat(Math.max(0, 3 - this.lives));
+      },
+
+      spawnItem() {
+        const isGood = Math.random() < 0.56;
+        const pool = isGood ? this.currentSet.good : this.currentSet.bad;
+        const text = pool[Math.floor(Math.random() * pool.length)];
+
+        const r = 36;
+        const x = Math.random() * (this.width - r * 2 - 20) + r + 10;
+        this.items.push({
+          x,
+          y: -r,
+          r,
+          text,
+          isGood,
+          vy: 52 + Math.random() * 20 + this.caught * 3,
+          wobble: Math.random() * Math.PI * 2
+        });
+      },
+
+      addPopup(x, y, text, color) {
+        this.popups.push({ x, y, text, color, life: 1 });
+      },
+
+      loop(timestamp) {
+        if (!this.running) return;
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+        this.lastTime = timestamp;
+
+        if (this.keys.left) this.sleigh.x -= this.sleigh.speed * dt;
+        if (this.keys.right) this.sleigh.x += this.sleigh.speed * dt;
+        this.sleigh.x = Math.max(4, Math.min(this.width - this.sleigh.w - 4, this.sleigh.x));
+
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+          this.spawnItem();
+          this.spawnTimer = Math.max(1.4, 2.05 - this.caught * 0.06);
+        }
+
+        const sleighY = this.height - 56;
+
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          it.y += it.vy * dt;
+          it.wobble += 2.1 * dt;
+          const drawX = it.x + Math.sin(it.wobble) * 5;
+
+          const hitY = it.y + it.r * 0.7 >= sleighY && it.y - it.r * 0.5 <= sleighY + this.sleigh.h;
+          const hitX = drawX + it.r * 0.6 >= this.sleigh.x && drawX - it.r * 0.6 <= this.sleigh.x + this.sleigh.w;
+
+          if (hitY && hitX) {
+            if (it.isGood) {
+              this.caught++;
+              App.addScore(15);
+              SoundEngine.playSuccess();
+              this.addPopup(drawX, sleighY - 12, '+15 ✨', '#34d399');
+            } else {
+              this.lives--;
+              SoundEngine.playError();
+              this.addPopup(drawX, sleighY - 12, 'Упс! Не те!', '#fb7185');
+            }
+            this.items.splice(i, 1);
+            this.updateHUD();
+
+            if (this.caught >= this.goal) { this.finishWin(); return; }
+            if (this.lives <= 0) { this.finishLose(); return; }
+            continue;
+          }
+
+          if (it.y - it.r > this.height) this.items.splice(i, 1);
+        }
+
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 55 * dt;
+          this.popups[i].life -= 1.15 * dt;
+          if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+        }
+
+        this.draw();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        const w = this.width;
+        const h = this.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        for (let s = 0; s < 16; s++) {
+          ctx.beginPath();
+          ctx.arc((s * 97) % w, (s * 53) % (h * 0.55), (s % 2) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#064e3b';
+        for (let tx = 20; tx < w; tx += 75) {
+          ctx.beginPath();
+          ctx.moveTo(tx, h - 68);
+          ctx.lineTo(tx - 18, h - 24);
+          ctx.lineTo(tx + 18, h - 24);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, h - 26, w, 26);
+
+        for (const it of this.items) {
+          const x = it.x + Math.sin(it.wobble) * 5;
+          const y = it.y;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, it.r, 0, Math.PI * 2);
+          const grad = ctx.createRadialGradient(x - 10, y - 10, 4, x, y, it.r);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.75, '#dbeafe');
+          grad.addColorStop(1, '#93c5fd');
+          ctx.fillStyle = grad;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#60a5fa';
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = it.text.length > 5 ? '800 13px Montserrat, sans-serif' : '800 16px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.text, x, y + 1);
+        }
+
+        const sx = this.sleigh.x;
+        const sy = h - 56;
+        const sw = this.sleigh.w;
+        const sh = this.sleigh.h;
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, sy + sh - 2);
+        ctx.lineTo(sx + sw + 6, sy + sh - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(sx, sy + 4, sw, sh - 10, [6, 6, 14, 14]);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 15px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.currentSet ? this.currentSet.sleighLabel : '', sx + sw / 2, sy + 19);
+
+        for (const p of this.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.font = '800 16px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      },
+
+      finishWin() {
+        this.stop();
+        const stars = this.lives === 3 ? 3 : this.lives === 2 ? 2 : 1;
+        App.awardStars(1, stars, `Ти спритно зловив усі сніжки у місії <strong>«${this.currentSet.target}»</strong>! Спробуй також другий режим гри.`);
+      },
+
+      finishLose() {
+        this.stop();
+        document.getElementById('g1OverlayEmoji').textContent = '⛄';
+        document.getElementById('g1OverlayTitle').textContent = 'Сани потрапили в замет!';
+        document.getElementById('g1OverlayDesc').innerHTML =
+          'Нічого страшного! Порахуй уважно та спробуй ще раз — у тебе точно вийде!';
+        document.getElementById('g1StartBtn').textContent = 'Спробувати знову 🔄';
+        document.getElementById('g1Overlay').classList.remove('hidden');
+      }
+    };
+
+    /* ===========================================================
+       5. МІНІГРА 2: ФАБРИКА ГІРЛЯНД (100, 1000, ВЕЛИЧИНИ)
+       =========================================================== */
+    const Game2 = {
+      levelIdx: 0,
+      mistakes: 0,
+      bulbs: [],
+      selectedIds: [],
+      solvedList: [],
+      bulbColors: [
+        'from-rose-500 to-rose-700 border-rose-300',
+        'from-sky-500 to-blue-700 border-sky-300',
+        'from-emerald-500 to-green-700 border-emerald-300',
+        'from-amber-400 to-orange-600 border-amber-200',
+        'from-purple-500 to-indigo-700 border-purple-300',
+        'from-cyan-500 to-teal-700 border-cyan-300'
+      ],
+
+      levels: [
+        {
+          badge: 'Додавання до 100',
+          desc: 'Знайди пари лампочок, які в сумі дають 100!',
+          pairs: [
+            { a: '36', b: '64', explain: '36 + 64 = 100' },
+            { a: '45', b: '55', explain: '45 + 55 = 100' },
+            { a: '28', b: '72', explain: '28 + 72 = 100' }
+          ]
+        },
+        {
+          badge: 'Додавання до 1000',
+          desc: 'Знайди пари круглих чисел, сума яких дорівнює 1000!',
+          pairs: [
+            { a: '250', b: '750', explain: '250 + 750 = 1000' },
+            { a: '420', b: '580', explain: '420 + 580 = 1000' },
+            { a: '640', b: '360', explain: '640 + 360 = 1000' },
+            { a: '150', b: '850', explain: '150 + 850 = 1000' }
+          ]
+        },
+        {
+          badge: 'Одиниці часу',
+          desc: 'З’єднай рівні проміжки часу!',
+          pairs: [
+            { a: '1 год', b: '60 хв', explain: '1 год = 60 хв' },
+            { a: '2 год', b: '120 хв', explain: '2 год = 120 хв' },
+            { a: '1 доба', b: '24 год', explain: '1 доба = 24 год' },
+            { a: '3 хв', b: '180 с', explain: '3 хв = 180 с' }
+          ]
+        },
+        {
+          badge: 'Одиниці довжини',
+          desc: 'Знайди пари рівних довжин!',
+          pairs: [
+            { a: '1 км', b: '1000 м', explain: '1 км = 1000 м' },
+            { a: '3 м', b: '300 см', explain: '3 м = 300 см' },
+            { a: '5 дм', b: '50 см', explain: '5 дм = 50 см' },
+            { a: '4 см', b: '40 мм', explain: '4 см = 40 мм' }
+          ]
+        },
+        {
+          badge: 'Одиниці маси',
+          desc: 'З’єднай однакову масу подарунків!',
+          pairs: [
+            { a: '1 кг', b: '1000 г', explain: '1 кг = 1000 г' },
+            { a: '1 ц', b: '100 кг', explain: '1 ц = 100 кг' },
+            { a: '1 т', b: '10 ц', explain: '1 т = 10 ц' },
+            { a: '2 кг 500 г', b: '2500 г', explain: '2 кг 500 г = 2500 г' }
+          ]
+        },
+        {
+          badge: 'Множення і ділення круглих чисел',
+          desc: 'Знайди для кожного прикладу його точну відповідь!',
+          pairs: [
+            { a: '40 × 6', b: '240', explain: '40 × 6 = 240' },
+            { a: '350 : 5', b: '70', explain: '350 : 5 = 70' },
+            { a: '80 × 7', b: '560', explain: '80 × 7 = 560' },
+            { a: '480 : 8', b: '60', explain: '480 : 8 = 60' }
+          ]
+        }
+      ],
+
+      init() {
+        this.levelIdx = 0;
+        this.mistakes = 0;
+        this.loadLevel();
+      },
+
+      loadLevel() {
+        const lvl = this.levels[this.levelIdx];
+        this.selectedIds = [];
+        this.solvedList = [];
+
+        const raw = [];
+        let uid = 1;
+        lvl.pairs.forEach((pair, pIdx) => {
+          raw.push({ id: uid++, pairId: pIdx, html: pair.a, explain: pair.explain, solved: false });
+          raw.push({ id: uid++, pairId: pIdx, html: pair.b, explain: pair.explain, solved: false });
+        });
+        this.bulbs = shuffle(raw).map((b, idx) => ({
+          ...b,
+          colorCls: this.bulbColors[idx % this.bulbColors.length]
+        }));
+
+        document.getElementById('g2LevelBadge').textContent = `Гірлянда ${this.levelIdx + 1} / ${this.levels.length}`;
+        document.getElementById('g2MistakesBadge').textContent = `Помилки: ${this.mistakes}`;
+        document.getElementById('g2TaskBadge').textContent = lvl.badge;
+        document.getElementById('g2TaskDesc').textContent = lvl.desc;
+        document.getElementById('g2Subtitle').textContent = lvl.badge;
+        document.getElementById('g2NextArea').classList.add('hidden');
+        document.getElementById('g2StatusBox').innerHTML = '👆 Натисни на дві лампочки, щоб утворити пару!';
+
+        this.renderSolvedPairs();
+        this.renderBulbs();
+      },
+
+      renderBulbs() {
+        const container = document.getElementById('g2BulbsContainer');
+        container.innerHTML = '';
+
+        const remaining = this.bulbs.filter(b => !b.solved);
+        if (!remaining.length) {
+          container.innerHTML = '<div class="text-4xl animate-pop py-4">✨🌟🎄🌟✨</div>';
+          return;
+        }
+
+        remaining.forEach(b => {
+          const btn = document.createElement('button');
+          const isSelected = this.selectedIds.includes(b.id);
+          const isWide = b.html.length > 6;
+          const sizeCls = isWide ? 'px-4 h-20 sm:h-24 rounded-3xl text-sm sm:text-base' : 'w-20 h-20 sm:w-24 sm:h-24 rounded-full text-base sm:text-lg';
+          btn.className = `garland-bulb math-expr bg-gradient-to-b ${b.colorCls} border-2 ${sizeCls} flex items-center justify-center font-extrabold text-white shadow-lg cursor-pointer ${isSelected ? 'selected' : ''}`;
+          btn.innerHTML = b.html;
+          btn.onclick = () => this.onBulbClick(b.id);
+          container.appendChild(btn);
+        });
+      },
+
+      renderSolvedPairs() {
+        const box = document.getElementById('g2SolvedPairs');
+        if (!this.solvedList.length) {
+          box.classList.add('hidden');
+          box.classList.remove('flex');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        box.innerHTML = this.solvedList.map(txt =>
+          `<div class="bg-emerald-900/60 border border-emerald-400/50 text-emerald-100 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 animate-pop">
+            <span>✅</span><span>${txt}</span>
+          </div>`
+        ).join('');
+      },
+
+      onBulbClick(id) {
+        SoundEngine.playClick();
+        if (this.selectedIds.includes(id)) {
+          this.selectedIds = this.selectedIds.filter(x => x !== id);
+          this.renderBulbs();
+          return;
+        }
+        if (this.selectedIds.length >= 2) return;
+
+        this.selectedIds.push(id);
+        this.renderBulbs();
+
+        if (this.selectedIds.length === 2) {
+          const b1 = this.bulbs.find(b => b.id === this.selectedIds[0]);
+          const b2 = this.bulbs.find(b => b.id === this.selectedIds[1]);
+
+          if (b1.pairId === b2.pairId) {
+            b1.solved = true;
+            b2.solved = true;
+            this.selectedIds = [];
+            this.solvedList.push(b1.explain);
+            SoundEngine.playSuccess();
+            App.addScore(20);
+            this.renderSolvedPairs();
+            this.renderBulbs();
+
+            if (!this.bulbs.some(b => !b.solved)) {
+              document.getElementById('g2StatusBox').innerHTML =
+                '🌟 <strong class="text-amber-300">Гірлянда засяяла!</strong> Усі пари знайдено бездоганно!';
+              document.getElementById('g2NextArea').classList.remove('hidden');
+              document.getElementById('g2NextBtn').textContent =
+                this.levelIdx === this.levels.length - 1 ? 'Завершити Фабрику! 🏆' : 'Наступна гірлянда ➡️';
+            } else {
+              document.getElementById('g2StatusBox').innerHTML = `✅ <strong class="text-emerald-300">Чудова пара!</strong> ${b1.explain}`;
+            }
+          } else {
+            this.mistakes++;
+            document.getElementById('g2MistakesBadge').textContent = `Помилки: ${this.mistakes}`;
+            SoundEngine.playError();
+            document.getElementById('g2StatusBox').innerHTML =
+              '❌ <span class="text-rose-300 font-bold">Ці дві лампочки не підходять одна до одної. Спробуй іншу пару!</span>';
+
+            document.querySelectorAll('.garland-bulb.selected').forEach(el => el.classList.add('animate-shake'));
+            setTimeout(() => {
+              this.selectedIds = [];
+              this.renderBulbs();
+            }, 460);
+          }
+        }
+      },
+
+      nextLevel() {
+        SoundEngine.playClick();
+        if (this.levelIdx < this.levels.length - 1) {
+          this.levelIdx++;
+          this.loadLevel();
+        } else {
+          const stars = this.mistakes <= 2 ? 3 : this.mistakes <= 5 ? 2 : 1;
+          App.awardStars(2, stars, `Ти засвітив усі 6 святкових гірлянд! Помилок: <strong>${this.mistakes}</strong>.`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       6. МІНІГРА 3: КУЗНЯ ПОДАРУНКІВ (ПОРЯДОК ДІЙ / РІВНЯННЯ / P,S)
+       =========================================================== */
+    const Game3 = {
+      idx: 0,
+      mistakes: 0,
+      selected: { step1: null, step2: null, ans: null },
+      solvedCurrent: false,
+      activeProblems: [],
+
+      problems: [
+        {
+          opTag: 'Порядок дій',
+          expr: '100 − 6 × 8',
+          step2Label: '2. Результат 1-ї дії',
+          step1Opts: ['Множення: 6 × 8', 'Віднімання: 100 − 6', 'Додавання: 100 + 8'],
+          step2Opts: ['48', '54', '94', '42'],
+          ansOpts: ['52', '62', '48', '58'],
+          ans: { step1: 'Множення: 6 × 8', step2: '48', ans: '52' },
+          hint: 'Спочатку множення: 6 × 8 = 48. Потім віднімання: 100 − 48 = 52.'
+        },
+        {
+          opTag: 'Вираз із дужками',
+          expr: '(45 + 15) : 6',
+          step2Label: '2. Результат у дужках',
+          step1Opts: ['Дія в дужках: 45 + 15', 'Ділення: 15 : 6', 'Множення: 45 × 6'],
+          step2Opts: ['60', '50', '55', '70'],
+          ansOpts: ['10', '12', '6', '15'],
+          ans: { step1: 'Дія в дужках: 45 + 15', step2: '60', ans: '10' },
+          hint: 'Спочатку дужки: 45 + 15 = 60. Потім ділимо на 6: 60 : 6 = 10.'
+        },
+        {
+          opTag: 'Рівняння',
+          expr: 'x + 28 = 75',
+          step2Label: '2. Яка дія для x?',
+          step1Opts: ['Шукаємо невідомий доданок', 'Шукаємо невідомий множник', 'Шукаємо суму'],
+          step2Opts: ['75 − 28', '75 + 28', '75 : 28', '28 − 75'],
+          ansOpts: ['47', '57', '103', '43'],
+          ans: { step1: 'Шукаємо невідомий доданок', step2: '75 − 28', ans: '47' },
+          hint: 'Щоб знайти невідомий доданок, від суми віднімаємо відомий доданок: 75 − 28 = 47.'
+        },
+        {
+          opTag: 'Рівняння на множення',
+          expr: 'x × 7 = 63',
+          step2Label: '2. Яка дія для x?',
+          step1Opts: ['Шукаємо невідомий множник', 'Шукаємо невідоме ділене', 'Додаємо 63 і 7'],
+          step2Opts: ['63 : 7', '63 × 7', '63 − 7', '63 + 7'],
+          ansOpts: ['9', '8', '7', '56'],
+          ans: { step1: 'Шукаємо невідомий множник', step2: '63 : 7', ans: '9' },
+          hint: 'Щоб знайти невідомий множник, добуток ділимо на відомий множник: 63 : 7 = 9.'
+        },
+        {
+          opTag: 'Периметр прямокутника',
+          expr: 'Прямокутник 8 см і 5 см. Знайди P',
+          step2Label: '2. Сума (a + b)',
+          step1Opts: ['Формула P = (a + b) × 2', 'Формула S = a × b', 'Поділити 8 на 5'],
+          step2Opts: ['13 см', '40 см', '3 см', '15 см'],
+          ansOpts: ['26 см', '40 см', '13 см', '24 см'],
+          ans: { step1: 'Формула P = (a + b) × 2', step2: '13 см', ans: '26 см' },
+          hint: 'a + b = 8 + 5 = 13 см. Множимо на 2: P = 13 × 2 = 26 см!'
+        },
+        {
+          opTag: 'Порядок дій',
+          expr: '36 : 4 + 7 × 5',
+          step2Label: '2. Скільки буде 36 : 4?',
+          step1Opts: ['Спочатку ділення і множення', 'Спочатку 4 + 7', 'Спочатку 36 + 5'],
+          step2Opts: ['9', '8', '6', '12'],
+          ansOpts: ['44', '35', '42', '46'],
+          ans: { step1: 'Спочатку ділення і множення', step2: '9', ans: '44' },
+          hint: '36 : 4 = 9, а 7 × 5 = 35. Додаємо результати: 9 + 35 = 44.'
+        },
+        {
+          opTag: 'Площа квадрата',
+          expr: 'Сторона квадрата 7 дм. Знайди S',
+          step2Label: '2. Яка дія?',
+          step1Opts: ['Формула S = a × a', 'Формула P = a × 4', 'Додати 7 + 7'],
+          step2Opts: ['7 × 7', '7 × 4', '7 + 7', '7 × 2'],
+          ansOpts: ['49 дм²', '28 дм²', '14 дм²', '42 дм²'],
+          ans: { step1: 'Формула S = a × a', step2: '7 × 7', ans: '49 дм²' },
+          hint: 'Площа квадрата дорівнює добутку сторони на саму себе: S = 7 × 7 = 49 дм².'
+        }
+      ],
+
+      init() {
+        this.idx = 0;
+        this.mistakes = 0;
+        this.activeProblems = shuffle(this.problems).slice(0, 6);
+        this.loadProblem();
+      },
+
+      loadProblem() {
+        const p = this.activeProblems[this.idx];
+        this.selected = { step1: null, step2: null, ans: null };
+        this.solvedCurrent = false;
+
+        document.getElementById('g3LevelBadge').textContent = `Подарунок ${this.idx + 1} / ${this.activeProblems.length}`;
+        document.getElementById('g3OpTag').textContent = p.opTag;
+        document.getElementById('g3TaskExpr').textContent = p.expr;
+        document.getElementById('g3LabelStep2').textContent = p.step2Label;
+        document.getElementById('g3GiftIcon').textContent = '📦';
+        document.getElementById('g3CheckBtn').classList.remove('hidden');
+        document.getElementById('g3NextBtn').classList.add('hidden');
+        document.getElementById('g3Feedback').classList.add('hidden');
+
+        this.renderColumn('g3ColStep1', shuffle(p.step1Opts), 'step1', true);
+        this.renderColumn('g3ColStep2', shuffle(p.step2Opts), 'step2', false);
+        this.renderColumn('g3ColAns', shuffle(p.ansOpts), 'ans', false);
+        this.updatePreview();
+      },
+
+      renderColumn(containerId, options, field, isText) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = `dial-option bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl ${isText ? 'py-2.5 px-3 text-xs sm:text-sm font-bold text-left' : 'math-expr py-3 px-2 font-extrabold text-base sm:text-lg text-center'} text-white cursor-pointer`;
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (this.solvedCurrent) return;
+            SoundEngine.playClick();
+            this.selected[field] = opt;
+            el.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.updatePreview();
+          };
+          el.appendChild(btn);
+        });
+      },
+
+      updatePreview() {
+        const s2 = this.selected.step2 || '?';
+        const ans = this.selected.ans || '?';
+        document.getElementById('g3AssembledPreview').textContent = `Крок: ${s2}  ➜  Відповідь: ${ans}`;
+      },
+
+      checkAnswer() {
+        if (!this.selected.step1 || !this.selected.step2 || !this.selected.ans) {
+          SoundEngine.playError();
+          App.showToast('Обери варіант в усіх трьох колонках!', 'warn');
+          return;
+        }
+
+        const p = this.activeProblems[this.idx];
+        const fb = document.getElementById('g3Feedback');
+        const ok1 = this.selected.step1 === p.ans.step1;
+        const ok2 = this.selected.step2 === p.ans.step2;
+        const ok3 = this.selected.ans === p.ans.ans;
+
+        fb.classList.remove('hidden');
+
+        if (ok1 && ok2 && ok3) {
+          this.solvedCurrent = true;
+          SoundEngine.playSuccess();
+          App.addScore(25);
+          document.getElementById('g3GiftIcon').textContent = '🎁';
+          document.getElementById('g3CheckBtn').classList.add('hidden');
+          document.getElementById('g3NextBtn').classList.remove('hidden');
+          document.getElementById('g3NextBtn').textContent =
+            this.idx === this.activeProblems.length - 1 ? 'Завершити Кузню! 🏆' : 'Наступний подарунок ➡️';
+
+          fb.className = 'mt-4 rounded-2xl p-4 text-sm font-semibold bg-emerald-900/60 border border-emerald-400/50 text-emerald-100 animate-pop';
+          fb.innerHTML = `✅ <strong>Подарунок запаковано!</strong><br/><span class="text-amber-200 mt-1 inline-block">${p.hint}</span>`;
+        } else {
+          this.mistakes++;
+          SoundEngine.playError();
+          const wrongParts = [];
+          if (!ok1) wrongParts.push('перший крок (колонку 1)');
+          if (!ok2) wrongParts.push('проміжний крок (колонку 2)');
+          if (!ok3) wrongParts.push('фінальну відповідь (колонку 3)');
+
+          fb.className = 'mt-4 rounded-2xl p-4 text-sm font-semibold bg-rose-900/60 border border-rose-400/50 text-rose-100 animate-shake';
+          fb.innerHTML = `❌ <strong>Майже вийшло!</strong> Перевір уважно: <em>${wrongParts.join(', ')}</em>.`;
+        }
+      },
+
+      nextProblem() {
+        SoundEngine.playClick();
+        if (this.idx < this.activeProblems.length - 1) {
+          this.idx++;
+          this.loadProblem();
+        } else {
+          const stars = this.mistakes <= 1 ? 3 : this.mistakes <= 3 ? 2 : 1;
+          App.awardStars(3, stars, `Усі 6 подарунків зібрано! Помилок: <strong>${this.mistakes}</strong>. Ти чудово знаєш порядок дій, рівняння та формули!`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       7. МІНІГРА 4: НОВОРІЧНИЙ ЕКСПРЕС (ЗАДАЧІ 4 КЛАСУ)
+       =========================================================== */
+    const Game4 = {
+      idx: 0,
+      correctCount: 0,
+      combo: 1,
+      answered: false,
+      activeQuestions: [],
+
+      questions: [
+        {
+          topic: 'Задача на рух (S = v × t)',
+          prompt: 'Новорічний потяг:',
+          expr: 'Олені Санти летять зі швидкістю <strong>60 км/год</strong>. Яку відстань вони пролетять за <strong>4 години</strong>?',
+          options: ['240 км', '180 км', '15 км', '260 км'],
+          correct: '240 км',
+          explain: 'Щоб знайти відстань, швидкість множимо на час: <strong>60 × 4 = 240 км</strong>.'
+        },
+        {
+          topic: 'Знаходження часу (t = S : v)',
+          prompt: 'Шлях до Ялинки:',
+          expr: 'Лижник проїхав <strong>36 км</strong> зі швидкістю <strong>12 км/год</strong>. Скільки годин він був у дорозі?',
+          options: ['3 год', '4 год', '2 год', '48 год'],
+          correct: '3 год',
+          explain: 'Щоб знайти час, відстань ділимо на швидкість: <strong>36 : 12 = 3 години</strong>.'
+        },
+        {
+          topic: 'Частина від числа',
+          prompt: 'Солодкий подарунок:',
+          expr: 'У коробці <strong>32 цукерки</strong>. Ельф з’їв <strong>1/4</strong> усіх цукерок. Скільки цукерок з’їв ельф?',
+          options: ['8 цукерок', '4 цукерки', '16 цукерок', '6 цукерок'],
+          correct: '8 цукерок',
+          explain: 'Щоб знайти 1/4 від числа, треба поділити число на 4: <strong>32 : 4 = 8 цукерок</strong>.'
+        },
+        {
+          topic: 'Площа прямокутника',
+          prompt: 'Льодовий каток:',
+          expr: 'Святковий каток має довжину <strong>12 м</strong> і ширину <strong>5 м</strong>. Яка його площа?',
+          options: ['60 м²', '34 м²', '17 м²', '50 м²'],
+          correct: '60 м²',
+          explain: 'Площа прямокутника S = a × b: <strong>12 × 5 = 60 м²</strong>.'
+        },
+        {
+          topic: 'Периметр квадрата',
+          prompt: 'Святкова листівка:',
+          expr: 'Периметр квадратної листівки дорівнює <strong>36 см</strong>. Яка довжина однієї її сторони?',
+          options: ['9 см', '6 см', '12 см', '8 см'],
+          correct: '9 см',
+          explain: 'У квадрата 4 рівні сторони, тому ділимо периметр на 4: <strong>36 : 4 = 9 см</strong>.'
+        },
+        {
+          topic: 'Багатоцифрові числа',
+          prompt: 'Склад іграшок:',
+          expr: 'У першому мішку <strong>1 450</strong> кульок, а в другому — на <strong>550</strong> кульок більше. Скільки кульок у другому мішку?',
+          options: ['2 000', '1 900', '900', '2 100'],
+          correct: '2 000',
+          explain: '«На 550 більше» означає додавання: <strong>1 450 + 550 = 2 000</strong> кульок.'
+        },
+        {
+          topic: 'Рівняння',
+          prompt: 'Секретний код вагона:',
+          expr: 'Розв’яжи рівняння: <strong>x : 6 = 15</strong>',
+          options: ['90', '21', '75', '60'],
+          correct: '90',
+          explain: 'Щоб знайти невідоме ділене, частку множимо на дільник: <strong>15 × 6 = 90</strong>.'
+        },
+        {
+          topic: 'Одиниці часу',
+          prompt: 'До Нового року!',
+          expr: 'Скільки хвилин триває мультфільм, якщо він іде <strong>1 годину 35 хвилин</strong>?',
+          options: ['95 хв', '135 хв', '85 хв', '105 хв'],
+          correct: '95 хв',
+          explain: '1 година = 60 хвилин. Додаємо ще 35 хв: <strong>60 + 35 = 95 хвилин</strong>.'
+        }
+      ],
+
+      init() {
+        this.idx = 0;
+        this.correctCount = 0;
+        this.combo = 1;
+        this.activeQuestions = [...this.questions];
+        this.loadQuestion();
+      },
+
+      loadQuestion() {
+        const q = this.activeQuestions[this.idx];
+        this.answered = false;
+
+        document.getElementById('g4WagonBadge').textContent = `Вагон ${this.idx + 1} / ${this.activeQuestions.length}`;
+        document.getElementById('g4ComboBadge').textContent = `🔥 Комбо x${this.combo}`;
+        document.getElementById('g4TopicTag').textContent = q.topic;
+        document.getElementById('g4PromptText').textContent = q.prompt;
+        document.getElementById('g4QuestionExpr').innerHTML = q.expr;
+        document.getElementById('g4ExplainBox').classList.add('hidden');
+
+        const progress = Math.round(((this.idx + 0.5) / this.activeQuestions.length) * 100);
+        document.getElementById('g4TrackFill').style.width = `${progress}%`;
+        document.getElementById('g4TrainIcon').style.left = `calc(${Math.min(88, Math.max(2, progress - 4))}%)`;
+
+        const grid = document.getElementById('g4OptionsGrid');
+        grid.innerHTML = '';
+        shuffle(q.options).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive math-expr bg-slate-800/90 hover:bg-slate-700/90 border-2 border-purple-400/40 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2 cursor-pointer';
+          btn.innerHTML = `<span class="text-xl opacity-80">🎁</span> <span>${opt}</span>`;
+          btn.onclick = () => this.selectOption(opt, btn);
+          grid.appendChild(btn);
+        });
+      },
+
+      selectOption(chosen, btnEl) {
+        if (this.answered) return;
+        this.answered = true;
+
+        const q = this.activeQuestions[this.idx];
+        const isCorrect = chosen === q.correct;
+        const grid = document.getElementById('g4OptionsGrid');
+
+        grid.querySelectorAll('button').forEach(b => {
+          b.disabled = true;
+          const spanText = b.querySelectorAll('span')[1].innerHTML;
+          if (spanText === q.correct) {
+            b.className = 'btn-festive math-expr bg-emerald-600 border-2 border-emerald-300 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2';
+          } else if (b === btnEl && !isCorrect) {
+            b.className = 'btn-festive math-expr bg-rose-700 border-2 border-rose-300 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2 animate-shake';
+          } else {
+            b.style.opacity = '0.5';
+          }
+        });
+
+        const box = document.getElementById('g4ExplainBox');
+        const title = document.getElementById('g4ExplainTitle');
+        const text = document.getElementById('g4ExplainText');
+        const icon = document.getElementById('g4ExplainIcon');
+
+        if (isCorrect) {
+          this.correctCount++;
+          const gain = 20 * this.combo;
+          App.addScore(gain);
+          this.combo = Math.min(4, this.combo + 1);
+          SoundEngine.playSuccess();
+
+          box.className = 'rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop bg-emerald-900/65 border border-emerald-400/50';
+          icon.textContent = '🎉';
+          title.className = 'font-display font-extrabold text-base text-emerald-300';
+          title.textContent = `Правильно! +${gain} балів!`;
+        } else {
+          this.combo = 1;
+          SoundEngine.playError();
+
+          box.className = 'rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop bg-rose-900/65 border border-rose-400/50';
+          icon.textContent = '🧙‍♂️';
+          title.className = 'font-display font-extrabold text-base text-rose-300';
+          title.textContent = 'Пояснення Чарівника:';
+        }
+
+        document.getElementById('g4ComboBadge').textContent = `🔥 Комбо x${this.combo}`;
+        text.innerHTML = q.explain;
+        document.getElementById('g4NextBtn').textContent =
+          this.idx === this.activeQuestions.length - 1 ? 'Прибути на станцію! 🎄' : 'Наступний вагон ➡️';
+        box.classList.remove('hidden');
+      },
+
+      nextQuestion() {
+        SoundEngine.playClick();
+        if (this.idx < this.activeQuestions.length - 1) {
+          this.idx++;
+          this.loadQuestion();
+        } else {
+          const stars = this.correctCount >= 7 ? 3 : this.correctCount >= 5 ? 2 : 1;
+          App.awardStars(4, stars, `Новорічний Експрес прибув на свято! Правильних відповідей: <strong>${this.correctCount} з ${this.activeQuestions.length}</strong>.`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       8. МІНІГРА 5: СНІГОВЕ МЕМОРІ (КАРТКИ ПАМ'ЯТІ — НОВА ГРА!)
+       =========================================================== */
+    const Game5 = {
+      deck: 'mult', // 'mult' (12 карток) або 'big' (16 карток)
+      cards: [],
+      flipped: [],
+      matchedPairs: 0,
+      totalPairs: 6,
+      moves: 0,
+      locked: false,
+
+      pairBankMult: [
+        ['7 × 8', '56'],
+        ['9 × 6', '54'],
+        ['48 : 6', '8'],
+        ['12 × 4', '48'],
+        ['72 : 8', '9'],
+        ['15 × 3', '45'],
+        ['81 : 9', '9'],
+        ['25 × 4', '100'],
+        ['64 : 8', '8']
+      ],
+
+      pairBankBig: [
+        ['8 × 9', '72'],
+        ['56 : 7', '8'],
+        ['14 × 3', '42'],
+        ['1 год', '60 хв'],
+        ['1 км', '1000 м'],
+        ['1 ц', '100 кг'],
+        ['360 : 4', '90'],
+        ['18 × 2', '36']
+      ],
+
+      init() {
+        this.setDeck(this.deck);
+      },
+
+      setDeck(d) {
+        this.deck = d;
+        const btn1 = document.getElementById('g5Deck1Btn');
+        const btn2 = document.getElementById('g5Deck2Btn');
+        const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-cyan-500 text-slate-950 border-cyan-200';
+        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-cyan-200 border-slate-600';
+        btn1.className = d === 'mult' ? activeCls : idleCls;
+        btn2.className = d === 'big' ? activeCls : idleCls;
+        this.startGame();
+      },
+
+      startGame() {
+        SoundEngine.playClick();
+        this.flipped = [];
+        this.matchedPairs = 0;
+        this.moves = 0;
+        this.locked = false;
+
+        let chosenPairs;
+        if (this.deck === 'mult') {
+          // Уникаємо однакових відповідей у межах однієї дошки
+          const uniqueAns = new Set();
+          chosenPairs = [];
+          for (const pair of shuffle(this.pairBankMult)) {
+            if (!uniqueAns.has(pair[1]) && chosenPairs.length < 6) {
+              uniqueAns.add(pair[1]);
+              chosenPairs.push(pair);
+            }
+          }
+          this.totalPairs = chosenPairs.length;
+        } else {
+          chosenPairs = shuffle(this.pairBankBig).slice(0, 8);
+          this.totalPairs = 8;
+        }
+
+        const rawCards = [];
+        let uid = 1;
+        const icons = ['❄️', '🎄', '🎁', '⭐', '⛄', '🔔', '🦌', '🍬'];
+        chosenPairs.forEach(([q, a], idx) => {
+          rawCards.push({ id: uid++, pairId: idx, text: q, icon: icons[idx % icons.length], matched: false });
+          rawCards.push({ id: uid++, pairId: idx, text: a, icon: icons[idx % icons.length], matched: false });
+        });
+
+        this.cards = shuffle(rawCards);
+        this.updateHUD();
+        this.renderBoard();
+      },
+
+      updateHUD() {
+        document.getElementById('g5PairsText').textContent = `${this.matchedPairs} / ${this.totalPairs}`;
+        document.getElementById('g5MovesText').textContent = this.moves;
+      },
+
+      renderBoard() {
+        const board = document.getElementById('g5Board');
+        board.innerHTML = '';
+
+        this.cards.forEach(card => {
+          const el = document.createElement('div');
+          el.className = 'memory-card';
+          el.id = `mem-card-${card.id}`;
+          el.innerHTML = `
+            <div class="memory-card-inner">
+              <div class="memory-face memory-front">
+                <span class="text-3xl sm:text-4xl">❄️</span>
+                <span class="text-[10px] uppercase tracking-widest text-sky-100/80 font-extrabold mt-1">4 клас</span>
+              </div>
+              <div class="memory-face memory-back">
+                <span class="text-lg leading-none mb-1">${card.icon}</span>
+                <span class="math-expr font-black text-base sm:text-xl leading-tight">${card.text}</span>
+              </div>
+            </div>
+          `;
+          el.onclick = () => this.flipCard(card, el);
+          board.appendChild(el);
+        });
+      },
+
+      flipCard(card, el) {
+        if (this.locked || card.matched || this.flipped.some(f => f.card.id === card.id)) return;
+        SoundEngine.playClick();
+        el.classList.add('flipped');
+        this.flipped.push({ card, el });
+
+        if (this.flipped.length === 2) {
+          this.moves++;
+          this.updateHUD();
+          this.locked = true;
+
+          const [first, second] = this.flipped;
+          if (first.card.pairId === second.card.pairId) {
+            // Знайдено пару!
+            first.card.matched = true;
+            second.card.matched = true;
+            this.matchedPairs++;
+            App.addScore(20);
+            SoundEngine.playSuccess();
+
+            setTimeout(() => {
+              first.el.classList.add('matched');
+              second.el.classList.add('matched');
+              this.flipped = [];
+              this.locked = false;
+              this.updateHUD();
+
+              if (this.matchedPairs === this.totalPairs) {
+                const limit3 = this.totalPairs + 4;
+                const limit2 = this.totalPairs + 8;
+                const stars = this.moves <= limit3 ? 3 : this.moves <= limit2 ? 2 : 1;
+                setTimeout(() => {
+                  App.awardStars(5, stars, `Чудова пам’ять! Ти знайшов усі <strong>${this.totalPairs} пар</strong> за <strong>${this.moves}</strong> ходів!`);
+                }, 400);
+              }
+            }, 350);
+          } else {
+            // Не збіглося — перевертаємо назад
+            setTimeout(() => {
+              SoundEngine.playError();
+              first.el.classList.remove('flipped');
+              second.el.classList.remove('flipped');
+              this.flipped = [];
+              this.locked = false;
+            }, 900);
+          }
+        }
+      }
+    };
+
+    /* ===========================================================
+       9. МІНІГРА 6: СНІЖКОВИЙ ТИР (АРКАДА НА CANVAS — НОВА ГРА!)
+       =========================================================== */
+    const Game6 = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      running: false,
+      lastTime: 0,
+      width: 640,
+      height: 400,
+      listenersAttached: false,
+
+      hits: 0,
+      goal: 10,
+      lives: 3,
+      currentQ: null,
+      targets: [],
+      snowballs: [],
+      particles: [],
+      popups: [],
+      roundCooldown: 0,
+
+      // Генератор прикладів 4 класу (множення, ділення, усні обчислення, рівняння)
+      generateQuestion() {
+        const type = Math.floor(Math.random() * 5);
+        let expr = '';
+        let ans = 0;
+
+        if (type === 0) {
+          // Таблиця множення (4..9 × 3..9)
+          const a = 4 + Math.floor(Math.random() * 6);
+          const b = 3 + Math.floor(Math.random() * 7);
+          expr = `${a} × ${b} = ?`;
+          ans = a * b;
+        } else if (type === 1) {
+          // Ділення на основі таблиці
+          const b = 3 + Math.floor(Math.random() * 7);
+          const res = 4 + Math.floor(Math.random() * 8);
+          expr = `${b * res} : ${b} = ?`;
+          ans = res;
+        } else if (type === 2) {
+          // Круглі числа
+          const a = (2 + Math.floor(Math.random() * 8)) * 10;
+          const b = 2 + Math.floor(Math.random() * 7);
+          expr = `${a} × ${b} = ?`;
+          ans = a * b;
+        } else if (type === 3) {
+          // Додавання/віднімання двоцифрових та круглих
+          const a = 25 + Math.floor(Math.random() * 65);
+          const b = 15 + Math.floor(Math.random() * 45);
+          if (Math.random() < 0.5) {
+            expr = `${a} + ${b} = ?`;
+            ans = a + b;
+          } else {
+            const big = Math.max(a, b) + 18;
+            const small = Math.min(a, b);
+            expr = `${big} − ${small} = ?`;
+            ans = big - small;
+          }
+        } else {
+          // Просте рівняння
+          const x = 6 + Math.floor(Math.random() * 25);
+          const add = 10 + Math.floor(Math.random() * 30);
+          expr = `x + ${add} = ${x + add}`;
+          ans = x;
+        }
+
+        // 3 правдоподібні неправильні відповіді
+        const wrongs = new Set();
+        const deltas = [-10, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 8, 10, 12];
+        while (wrongs.size < 3) {
+          const d = deltas[Math.floor(Math.random() * deltas.length)];
+          const cand = ans + d;
+          if (cand > 0 && cand !== ans) wrongs.add(cand);
+        }
+
+        return { expr, ans, options: shuffle([ans, ...wrongs]) };
+      },
+
+      init() {
+        this.canvas = document.getElementById('shooterCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        if (!this.listenersAttached) {
+          this.attachListeners();
+          this.listenersAttached = true;
+        }
+        document.getElementById('g6Overlay').classList.remove('hidden');
+        document.getElementById('g6ExprText').textContent = 'Натисни «Почати гру!»';
+        this.draw();
+      },
+
+      resize() {
+        const container = document.getElementById('shooterContainer');
+        if (!container || !this.canvas) return;
+        const rect = container.getBoundingClientRect();
+        this.width = Math.max(300, Math.floor(rect.width));
+        this.height = Math.max(320, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.draw();
+      },
+
+      attachListeners() {
+        window.addEventListener('resize', () => {
+          if (App.state.currentGame === 6) this.resize();
+        });
+
+        const handleFire = (clientX, clientY) => {
+          if (!this.running || this.roundCooldown > 0) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const tx = clientX - rect.left;
+          const ty = clientY - rect.top;
+          this.throwSnowball(tx, ty);
+        };
+
+        this.canvas.addEventListener('mousedown', (e) => handleFire(e.clientX, e.clientY));
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length) {
+            e.preventDefault();
+            handleFire(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+      },
+
+      startRun() {
+        SoundEngine.playClick();
+        this.stop();
+        this.running = true;
+        this.hits = 0;
+        this.lives = 3;
+        this.snowballs = [];
+        this.particles = [];
+        this.popups = [];
+        this.roundCooldown = 0;
+        this.lastTime = performance.now();
+        document.getElementById('g6Overlay').classList.add('hidden');
+        this.spawnRound();
+        this.updateHUD();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      stop() {
+        this.running = false;
+        if (this.animId) { cancelAnimationFrame(this.animId); this.animId = null; }
+      },
+
+      spawnRound() {
+        this.currentQ = this.generateQuestion();
+        document.getElementById('g6ExprText').textContent = this.currentQ.expr;
+
+        const w = this.width;
+        const h = this.height;
+        const lanes = [h * 0.30, h * 0.56];
+        const scarfColors = ['#e11d48', '#10b981', '#f59e0b', '#a855f7'];
+        const speedBase = 52 + this.hits * 4.5;
+
+        this.targets = this.currentQ.options.map((val, i) => {
+          const lane = i < 2 ? 0 : 1;
+          const col = i % 2;
+          const spacing = w / 2;
+          const dir = lane === 0 ? 1 : -1;
+          return {
+            val,
+            isCorrect: val === this.currentQ.ans,
+            x: col * spacing + spacing * 0.5,
+            y: lanes[lane],
+            r: Math.min(38, Math.max(30, w * 0.058)),
+            vx: dir * (speedBase + (i % 2) * 14),
+            scarf: scarfColors[i % scarfColors.length],
+            bob: i * 1.4,
+            hit: false
+          };
+        });
+      },
+
+      throwSnowball(tx, ty) {
+        SoundEngine.playThrow();
+        this.snowballs.push({
+          sx: this.width / 2,
+          sy: this.height - 16,
+          tx,
+          ty,
+          t: 0,
+          duration: 0.24
+        });
+      },
+
+      spawnSnowBurst(x, y, color = '#ffffff', count = 18) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 190;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            color,
+            size: 3 + Math.random() * 4,
+            life: 0.7 + Math.random() * 0.3
+          });
+        }
+      },
+
+      updateHUD() {
+        document.getElementById('g6ScoreText').textContent = `${this.hits} / ${this.goal}`;
+        document.getElementById('g6LivesText').textContent = '❤️'.repeat(Math.max(0, this.lives)) + '🖤'.repeat(Math.max(0, 3 - this.lives));
+      },
+
+      loop(timestamp) {
+        if (!this.running) return;
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+        this.lastTime = timestamp;
+
+        if (this.roundCooldown > 0) {
+          this.roundCooldown -= dt;
+          if (this.roundCooldown <= 0) {
+            this.spawnRound();
+          }
+        }
+
+        // Рух сніговиків
+        for (const t of this.targets) {
+          if (t.hit) continue;
+          t.x += t.vx * dt;
+          t.bob += dt * 4.5;
+          if (t.x < t.r + 14) { t.x = t.r + 14; t.vx = Math.abs(t.vx); }
+          if (t.x > this.width - t.r - 14) { t.x = this.width - t.r - 14; t.vx = -Math.abs(t.vx); }
+        }
+
+        // Політ сніжок
+        for (let i = this.snowballs.length - 1; i >= 0; i--) {
+          const sb = this.snowballs[i];
+          sb.t += dt / sb.duration;
+          if (sb.t >= 1) {
+            this.resolveImpact(sb.tx, sb.ty);
+            this.snowballs.splice(i, 1);
+            if (!this.running) return;
+          }
+        }
+
+        // Частинки та спливаючі написи
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 280 * dt;
+          p.life -= dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 52 * dt;
+          this.popups[i].life -= dt * 1.1;
+          if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+        }
+
+        this.draw();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      resolveImpact(ix, iy) {
+        let hitAny = null;
+        for (const t of this.targets) {
+          if (t.hit) continue;
+          const by = t.y + Math.sin(t.bob) * 4;
+          const dx = ix - t.x;
+          const dy = iy - by;
+          if (dx * dx + dy * dy <= (t.r + 14) * (t.r + 14)) {
+            hitAny = t;
+            break;
+          }
+        }
+
+        if (!hitAny) {
+          this.spawnSnowBurst(ix, iy, '#e2e8f0', 8);
+          return;
+        }
+
+        if (hitAny.isCorrect) {
+          hitAny.hit = true;
+          this.hits++;
+          App.addScore(20);
+          SoundEngine.playSuccess();
+          this.spawnSnowBurst(hitAny.x, hitAny.y, '#34d399', 22);
+          this.spawnSnowBurst(hitAny.x, hitAny.y, '#fde047', 12);
+          this.popups.push({ x: hitAny.x, y: hitAny.y - 24, text: 'Влучний! +20 ✨', color: '#34d399', life: 1 });
+          this.updateHUD();
+
+          if (this.hits >= this.goal) {
+            this.finishWin();
+            return;
+          }
+          this.roundCooldown = 0.45;
+        } else {
+          this.lives--;
+          SoundEngine.playError();
+          this.spawnSnowBurst(hitAny.x, hitAny.y, '#fb7185', 16);
+          this.popups.push({ x: hitAny.x, y: hitAny.y - 24, text: 'Мимо! ❌', color: '#fb7185', life: 1 });
+          this.updateHUD();
+
+          if (this.lives <= 0) {
+            this.finishLose();
+          }
+        }
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        const w = this.width;
+        const h = this.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Зірки
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        for (let i = 0; i < 20; i++) {
+          ctx.beginPath();
+          ctx.arc((i * 89) % w, (i * 47) % (h * 0.45), (i % 2) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Засніжені ялинки на фоні
+        ctx.fillStyle = '#065f46';
+        for (let tx = 25; tx < w; tx += 85) {
+          ctx.beginPath();
+          ctx.moveTo(tx, h - 95);
+          ctx.lineTo(tx - 24, h - 32);
+          ctx.lineTo(tx + 24, h - 32);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Кучугури снігу (лінії тиру)
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.44, w * 0.65, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.72, w * 0.65, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, h - 32, w, 32);
+
+        // Сніговики-мішені
+        for (const t of this.targets) {
+          if (t.hit) continue;
+          const x = t.x;
+          const y = t.y + Math.sin(t.bob) * 4;
+          const r = t.r;
+
+          ctx.save();
+          // Нижня куля сніговика
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x, y + 8, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Голова сніговика
+          ctx.beginPath();
+          ctx.arc(x, y - r * 0.88, r * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Відерце-шапка
+          ctx.fillStyle = t.scarf;
+          ctx.beginPath();
+          ctx.roundRect(x - r * 0.42, y - r * 1.56, r * 0.84, r * 0.42, 4);
+          ctx.fill();
+
+          // Очі та ніс-морквинка
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(x - 6, y - r * 0.96, 2.2, 0, Math.PI * 2);
+          ctx.arc(x + 6, y - r * 0.96, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(x, y - r * 0.86);
+          ctx.lineTo(x + 11, y - r * 0.8);
+          ctx.lineTo(x, y - r * 0.76);
+          ctx.closePath();
+          ctx.fill();
+
+          // Шарфик
+          ctx.fillStyle = t.scarf;
+          ctx.beginPath();
+          ctx.roundRect(x - r * 0.55, y - r * 0.4, r * 1.1, 8, 4);
+          ctx.fill();
+
+          // Табличка з числом на животі сніговика
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x - r * 0.82, y - 5, r * 1.64, 28, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 17px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(t.val), x, y + 10);
+          ctx.restore();
+        }
+
+        // Летючі сніжки (зменшуються в перспективі)
+        for (const sb of this.snowballs) {
+          const x = sb.sx + (sb.tx - sb.sx) * sb.t;
+          const arc = Math.sin(sb.t * Math.PI) * 55;
+          const y = sb.sy + (sb.ty - sb.sy) * sb.t - arc;
+          const rad = 18 - sb.t * 10;
+
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(5, rad), 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Частинки та написи
+        for (const p of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const pop of this.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.font = '800 16px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      },
+
+      finishWin() {
+        this.stop();
+        const stars = this.lives === 3 ? 3 : this.lives === 2 ? 2 : 1;
+        App.awardStars(6, stars, `Снайперська точність! Ти влучив у всі <strong>${this.goal} правильних сніговиків</strong> і бездоганно обчислив приклади!`);
+      },
+
+      finishLose() {
+        this.stop();
+        document.getElementById('g6OverlayEmoji').textContent = '⛄❄️';
+        document.getElementById('g6OverlayTitle').textContent = 'Сніжки закінчилися!';
+        document.getElementById('g6OverlayDesc').innerHTML =
+          `Ти влучив <strong>${this.hits} разів</strong>! Спробуй ще раз — тепер точно поб’єш рекорд!`;
+        document.getElementById('g6StartBtn').textContent = 'Спробувати знову 🔄';
+        document.getElementById('g6Overlay').classList.remove('hidden');
+      }
+    };
+
+    /* ===========================================================
+       10. МІНІГРА 7: СТРИБКИ ДІДА МОРОЗА / САНТИ (3 РІВНІ!)
+       =========================================================== */
+    const Game7 = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      running: false,
+      pausedForGate: false,
+      mode: 'math', // 'math' або 'free'
+      currentLevelIdx: 0,
+      completedLevels: [false, false, false],
+      listenersAttached: false,
+
+      worldH: 420,
+      worldW: 3100,
+      viewW: 720,
+      scale: 1,
+      cameraX: 0,
+      elapsed: 0,
+      lastTime: 0,
+
+      keys: { left: false, right: false },
+      player: null,
+      onPlatform: null,
+      checkpoint: { x: 60, y: 290 },
+
+      platforms: [],
+      gifts: [],
+      gates: [],
+      checkpoints: [],
+      particles: [],
+      popups: [],
+      giftsCollected: 0,
+      gatesUnlocked: 0,
+      activeGate: null,
+      finishX: 2900,
+      theme: null,
+
+      // Банк швидких задач 4 класу для Магічних Брам
+      gateQuestions: [
+        {
+          prompt: 'Обчисли добуток, щоб відкрити крижану браму:',
+          expr: '8 × 7',
+          options: ['56', '54', '48'],
+          correct: '56',
+          hint: '8 × 7 = 56 (як 8 × 5 = 40 і ще 8 × 2 = 16)!'
+        },
+        {
+          prompt: 'Обчисли частку:',
+          expr: '72 : 8',
+          options: ['9', '8', '7'],
+          correct: '9',
+          hint: 'Яке число при множенні на 8 дає 72? Це 9!'
+        },
+        {
+          prompt: 'Розв’яжи рівняння:',
+          expr: 'x + 35 = 80',
+          options: ['45', '55', '35'],
+          correct: '45',
+          hint: 'Щоб знайти невідомий доданок, віднімаємо: 80 − 35 = 45!'
+        },
+        {
+          prompt: 'Знайди 1/5 від числа 45:',
+          expr: '1/5 від 45',
+          options: ['9', '5', '15'],
+          correct: '9',
+          hint: 'Щоб знайти 1/5 від числа, ділимо число на 5: 45 : 5 = 9!'
+        },
+        {
+          prompt: 'Переведи у хвилини:',
+          expr: '2 год 15 хв = ? хв',
+          options: ['135 хв', '125 хв', '215 хв'],
+          correct: '135 хв',
+          hint: '2 год = 120 хв. Додаємо ще 15 хв: 120 + 15 = 135 хв!'
+        },
+        {
+          prompt: 'Знайди периметр квадрата зі стороною 6 см:',
+          expr: 'P квадрата (a = 6 см)',
+          options: ['24 см', '36 см', '12 см'],
+          correct: '24 см',
+          hint: 'У квадрата 4 рівні сторони: P = 6 × 4 = 24 см!'
+        },
+        {
+          prompt: 'Знайди площу прямокутника:',
+          expr: 'a = 9 м, b = 4 м. S = ?',
+          options: ['36 м²', '26 м²', '13 м²'],
+          correct: '36 м²',
+          hint: 'Площа прямокутника S = a × b: 9 × 4 = 36 м²!'
+        },
+        {
+          prompt: 'Обчисли вираз із порядком дій:',
+          expr: '50 − 6 × 7',
+          options: ['8', '12', '18'],
+          correct: '8',
+          hint: 'Спочатку множення: 6 × 7 = 42. Потім віднімання: 50 − 42 = 8!'
+        },
+        {
+          prompt: 'Задача на рух:',
+          expr: 'v = 50 км/год, t = 3 год. S = ?',
+          options: ['150 км', '100 км', '180 км'],
+          correct: '150 км',
+          hint: 'Відстань дорівнює швидкість помножити на час: 50 × 3 = 150 км!'
+        },
+        {
+          prompt: 'Обчисли вираз із круглими числами:',
+          expr: '420 : 6',
+          options: ['70', '60', '80'],
+          correct: '70',
+          hint: '42 : 6 = 7, додаємо нуль → 70!'
+        }
+      ],
+
+      // Опис 3 ПОВНОЦІННИХ РІВНІВ із різними темами та платформами!
+      levelConfigs: [
+        // РІВЕНЬ 1: ЗАСНІЖЕНИЙ ЛІС
+        {
+          name: 'Рівень 1: Засніжений Ліс',
+          emoji: '🎅🌲',
+          desc: 'Спокійна зимова прогулянка! Потренуйся робити подвійні стрибки, кататися на рухомих платформах та стрибати на батуті.',
+          worldW: 2760,
+          finishX: 2560,
+          theme: { skyTop: '#071430', skyMid: '#133163', skyBot: '#1f4985', mountain: '#0e244d', tree: '#083a44', aurora: false },
+          platforms: [
+            { x: 0,    y: 350, w: 340, h: 80,  type: 'static' },
+            { x: 250,  y: 272, w: 125, h: 22,  type: 'static' },
+            { x: 430,  y: 332, w: 190, h: 100, type: 'static' },
+            { x: 695,  y: 278, w: 128, h: 22,  type: 'moveX', baseX: 700, range: 58, speed: 1.25, phase: 0 },
+            { x: 890,  y: 340, w: 280, h: 90,  type: 'static' },
+            { x: 1240, y: 332, w: 170, h: 100, type: 'static' },
+            { x: 1298, y: 316, w: 62,  h: 16,  type: 'bounce' },
+            { x: 1410, y: 202, w: 165, h: 22,  type: 'static' },
+            { x: 1460, y: 335, w: 180, h: 100, type: 'static' },
+            { x: 1705, y: 268, w: 126, h: 22,  type: 'moveY', baseY: 268, range: 54, speed: 1.35, phase: 0 },
+            { x: 1895, y: 245, w: 140, h: 22,  type: 'static' },
+            { x: 2070, y: 340, w: 690, h: 90,  type: 'static' }
+          ],
+          gifts: [
+            [310, 232], [520, 288], [755, 226],
+            [1325, 252], [1465, 160], [1525, 160],
+            [1768, 188], [1965, 202], [2200, 296], [2380, 296]
+          ],
+          checkpoints: [{ x: 1125, y: 340 }],
+          gateX: [1065, 2295]
+        },
+
+        // РІВЕНЬ 2: КРИЖАНІ ВЕРШИНИ (ПІВНІЧНЕ СЯЙВО!)
+        {
+          name: 'Рівень 2: Крижані Вершини',
+          emoji: '🎅🏔️',
+          desc: 'Вище в гори під Північним Сяйвом! Тут більше рухомих крижин, подвійних батутів і 3 Магічні Брами.',
+          worldW: 3480,
+          finishX: 3280,
+          theme: { skyTop: '#0b1033', skyMid: '#1f1d59', skyBot: '#164e63', mountain: '#1e1b4b', tree: '#0f3d4c', aurora: true },
+          platforms: [
+            { x: 0,    y: 350, w: 290, h: 80,  type: 'static' },
+            { x: 350,  y: 300, w: 120, h: 22,  type: 'moveY', baseY: 295, range: 48, speed: 1.5, phase: 0 },
+            { x: 540,  y: 250, w: 135, h: 22,  type: 'static' },
+            { x: 750,  y: 280, w: 118, h: 22,  type: 'moveX', baseX: 755, range: 64, speed: 1.55, phase: 0.5 },
+            { x: 945,  y: 340, w: 265, h: 90,  type: 'static' },
+
+            { x: 1280, y: 330, w: 150, h: 100, type: 'static' },
+            { x: 1326, y: 314, w: 62,  h: 16,  type: 'bounce' },
+            { x: 1455, y: 188, w: 150, h: 22,  type: 'static' },
+            { x: 1665, y: 248, w: 118, h: 22,  type: 'moveX', baseX: 1670, range: 60, speed: 1.6, phase: 1.1 },
+            { x: 1865, y: 270, w: 118, h: 22,  type: 'moveY', baseY: 268, range: 58, speed: 1.6, phase: 2.0 },
+            { x: 2045, y: 340, w: 275, h: 90,  type: 'static' },
+
+            { x: 2395, y: 318, w: 145, h: 110, type: 'static' },
+            { x: 2440, y: 302, w: 62,  h: 16,  type: 'bounce' },
+            { x: 2565, y: 175, w: 135, h: 22,  type: 'static' },
+            { x: 2765, y: 255, w: 118, h: 22,  type: 'moveX', baseX: 2770, range: 64, speed: 1.75, phase: 0.3 },
+            { x: 2965, y: 340, w: 515, h: 90,  type: 'static' }
+          ],
+          gifts: [
+            [410, 224], [608, 208], [810, 225],
+            [1355, 240], [1500, 145], [1560, 145],
+            [1730, 198], [1925, 190],
+            [2470, 232], [2632, 134], [2825, 204], [3030, 296]
+          ],
+          checkpoints: [{ x: 1165, y: 340 }, { x: 2275, y: 340 }],
+          gateX: [1105, 2215, 3100]
+        },
+
+        // РІВЕНЬ 3: НЕБЕСНА МАЙСТЕРНЯ (ФІНАЛЬНИЙ ВИКЛИК!)
+        {
+          name: 'Рівень 3: Небесна Майстерня',
+          emoji: '🎅🏰',
+          desc: 'Фінальна пригода високо серед золотих зірок! Комбінації рухомих платформ, високих батутів і 14 подарунків!',
+          worldW: 3820,
+          finishX: 3620,
+          theme: { skyTop: '#1a0b2e', skyMid: '#3b1557', skyBot: '#1e3a8a', mountain: '#2e1065', tree: '#1e1b4b', aurora: true },
+          platforms: [
+            { x: 0,    y: 350, w: 260, h: 80,  type: 'static' },
+            { x: 325,  y: 295, w: 115, h: 22,  type: 'moveX', baseX: 335, range: 52, speed: 1.7, phase: 0 },
+            { x: 520,  y: 255, w: 115, h: 22,  type: 'moveY', baseY: 255, range: 58, speed: 1.7, phase: 0.7 },
+            { x: 705,  y: 220, w: 135, h: 22,  type: 'static' },
+            { x: 905,  y: 295, w: 115, h: 22,  type: 'moveX', baseX: 915, range: 58, speed: 1.8, phase: 1.5 },
+            { x: 1095, y: 340, w: 265, h: 90,  type: 'static' },
+
+            { x: 1435, y: 325, w: 135, h: 100, type: 'static' },
+            { x: 1472, y: 309, w: 62,  h: 16,  type: 'bounce' },
+            { x: 1600, y: 175, w: 130, h: 22,  type: 'static' },
+            { x: 1790, y: 240, w: 112, h: 22,  type: 'moveY', baseY: 245, range: 64, speed: 1.85, phase: 0 },
+            { x: 1965, y: 300, w: 125, h: 22,  type: 'static' },
+            { x: 1998, y: 284, w: 62,  h: 16,  type: 'bounce' },
+            { x: 2135, y: 165, w: 135, h: 22,  type: 'static' },
+            { x: 2310, y: 340, w: 270, h: 90,  type: 'static' },
+
+            { x: 2665, y: 292, w: 112, h: 22,  type: 'moveX', baseX: 2675, range: 62, speed: 1.9, phase: 0.2 },
+            { x: 2860, y: 255, w: 112, h: 22,  type: 'moveY', baseY: 255, range: 62, speed: 1.9, phase: 1.4 },
+            { x: 3045, y: 285, w: 125, h: 22,  type: 'static' },
+            { x: 3076, y: 269, w: 62,  h: 16,  type: 'bounce' },
+            { x: 3205, y: 165, w: 135, h: 22,  type: 'static' },
+            { x: 3320, y: 340, w: 500, h: 90,  type: 'static' }
+          ],
+          gifts: [
+            [390, 245], [578, 178], [772, 178], [970, 245],
+            [1502, 238], [1665, 134], [1846, 165], [2028, 215], [2202, 124],
+            [2730, 242], [2916, 175], [3106, 200], [3272, 124], [3390, 296]
+          ],
+          checkpoints: [{ x: 1315, y: 340 }, { x: 2535, y: 340 }],
+          gateX: [1255, 2475, 3465]
+        }
+      ],
+
+      init() {
+        this.canvas = document.getElementById('santaCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        if (!this.listenersAttached) {
+          this.attachListeners();
+          this.listenersAttached = true;
+        }
+        this.selectLevel(this.currentLevelIdx);
+      },
+
+      resize() {
+        const container = document.getElementById('santaContainer');
+        if (!container || !this.canvas) return;
+        const rect = container.getBoundingClientRect();
+        const cssW = Math.max(300, Math.floor(rect.width));
+        const cssH = Math.max(320, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = cssW * dpr;
+        this.canvas.height = cssH * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.scale = cssH / this.worldH;
+        this.viewW = cssW / this.scale;
+        if (this.player) this.draw();
+      },
+
+      attachListeners() {
+        window.addEventListener('resize', () => {
+          if (App.state.currentGame === 7) this.resize();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (App.state.currentGame !== 7) return;
+          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
+          if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && !e.repeat) {
+            this.requestJump();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
+        });
+
+        const bindMove = (id, dir) => {
+          const btn = document.getElementById(id);
+          const on = (e) => { if (e && e.cancelable) e.preventDefault(); this.keys[dir] = true; };
+          const off = () => { this.keys[dir] = false; };
+          btn.addEventListener('mousedown', on);
+          btn.addEventListener('mouseup', off);
+          btn.addEventListener('mouseleave', off);
+          btn.addEventListener('touchstart', on, { passive: false });
+          btn.addEventListener('touchend', off);
+          btn.addEventListener('touchcancel', off);
+        };
+        bindMove('g7LeftBtn', 'left');
+        bindMove('g7RightBtn', 'right');
+
+        const jumpBtn = document.getElementById('g7JumpBtn');
+        const triggerJump = (e) => {
+          if (e && e.cancelable) e.preventDefault();
+          this.requestJump();
+        };
+        jumpBtn.addEventListener('mousedown', triggerJump);
+        jumpBtn.addEventListener('touchstart', triggerJump, { passive: false });
+      },
+
+      selectLevel(idx) {
+        this.stop();
+        this.currentLevelIdx = idx;
+        this.updateLevelButtons();
+        this.buildLevel();
+        this.showStartOverlay();
+        this.updateHUD();
+        this.draw();
+      },
+
+      updateLevelButtons() {
+        for (let i = 0; i < 3; i++) {
+          const btn = document.getElementById(`g7LvlBtn${i}`);
+          const chk = document.getElementById(`g7LvlCheck${i}`);
+          if (this.completedLevels[i]) chk.classList.remove('hidden');
+          else chk.classList.add('hidden');
+
+          if (i === this.currentLevelIdx) {
+            btn.className = 'rounded-2xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-extrabold border-2 transition flex items-center justify-center gap-1.5 bg-amber-500 border-amber-200 text-slate-950 shadow-lg';
+          } else {
+            btn.className = 'rounded-2xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-extrabold border-2 transition flex items-center justify-center gap-1.5 bg-slate-800/80 border-slate-600 text-sky-100 hover:border-sky-400';
+          }
+        }
+      },
+
+      setMode(newMode) {
+        this.stop();
+        this.mode = newMode;
+
+        const btnMath = document.getElementById('g7ModeMathBtn');
+        const btnFree = document.getElementById('g7ModeFreeBtn');
+        const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-amber-500 text-slate-950 border-amber-200';
+        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-amber-200 border-slate-600';
+
+        btnMath.className = newMode === 'math' ? activeCls : idleCls;
+        btnFree.className = newMode === 'free' ? activeCls : idleCls;
+
+        this.buildLevel();
+        this.showStartOverlay();
+        this.updateHUD();
+        this.draw();
+      },
+
+      showStartOverlay() {
+        const cfg = this.levelConfigs[this.currentLevelIdx];
+        document.getElementById('g7StartEmoji').textContent = cfg.emoji;
+        document.getElementById('g7StartTitle').textContent = cfg.name;
+        document.getElementById('g7StartDesc').innerHTML = this.mode === 'math'
+          ? `${cfg.desc} Відкривай <strong>Магічні Брами</strong> задачами 4 класу!`
+          : `${cfg.desc} <strong>Вільний режим:</strong> усі брами вже відкриті — просто стрибай та збирай подарунки!`;
+        document.getElementById('g7StartBtn').textContent = 'Почати рівень! 🎄';
+        document.getElementById('g7NextLvlOverlayBtn').classList.add('hidden');
+        document.getElementById('g7GateOverlay').classList.add('hidden');
+        document.getElementById('g7StartOverlay').classList.remove('hidden');
+      },
+
+      buildLevel() {
+        const cfg = this.levelConfigs[this.currentLevelIdx];
+        this.worldW = cfg.worldW;
+        this.finishX = cfg.finishX;
+        this.theme = cfg.theme;
+
+        this.elapsed = 0;
+        this.cameraX = 0;
+        this.pausedForGate = false;
+        this.activeGate = null;
+        this.giftsCollected = 0;
+        this.gatesUnlocked = this.mode === 'free' ? cfg.gateX.length : 0;
+        this.particles = [];
+        this.popups = [];
+        this.checkpoint = { x: 60, y: 290 };
+
+        this.player = {
+          x: 60,
+          y: 290,
+          w: 32,
+          h: 46,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          grounded: false,
+          coyoteTimer: 0,
+          jumpBuffer: 0,
+          jumpsLeft: 2,
+          runAnim: 0
+        };
+        this.onPlatform = null;
+
+        this.platforms = cfg.platforms.map(pl => ({
+          ...pl,
+          prevX: pl.x,
+          prevY: pl.y,
+          dx: 0,
+          dy: 0,
+          bounceAnim: 0
+        }));
+
+        const giftColors = ['#fb7185', '#38bdf8', '#fde047', '#34d399', '#c084fc'];
+        this.gifts = cfg.gifts.map(([x, y], i) => ({
+          x,
+          y,
+          collected: false,
+          color: giftColors[i % giftColors.length],
+          phase: i * 0.65
+        }));
+
+        this.checkpoints = cfg.checkpoints.map(cp => ({ ...cp, activated: false }));
+
+        const picked = shuffle(this.gateQuestions).slice(0, cfg.gateX.length);
+        this.gates = cfg.gateX.map((gx, i) => ({
+          id: i + 1,
+          x: gx,
+          y: 205,
+          w: 28,
+          h: 135,
+          unlocked: this.mode === 'free',
+          question: picked[i]
+        }));
+      },
+
+      startRun() {
+        SoundEngine.playClick();
+        this.stop();
+        this.buildLevel();
+        document.getElementById('g7StartOverlay').classList.add('hidden');
+        document.getElementById('g7GateOverlay').classList.add('hidden');
+        this.running = true;
+        this.lastTime = performance.now();
+        this.updateHUD();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      goToNextLevel() {
+        SoundEngine.playClick();
+        if (this.currentLevelIdx < 2) {
+          this.selectLevel(this.currentLevelIdx + 1);
+          this.startRun();
+        }
+      },
+
+      stop() {
+        this.running = false;
+        this.pausedForGate = false;
+        this.keys.left = false;
+        this.keys.right = false;
+        if (this.animId) { cancelAnimationFrame(this.animId); this.animId = null; }
+      },
+
+      requestJump() {
+        if (!this.running || this.pausedForGate || !this.player) return;
+        this.player.jumpBuffer = 0.13;
+      },
+
+      playJumpSound(isDouble = false) {
+        if (!SoundEngine.enabled) return;
+        SoundEngine.ensureStarted();
+        try { if (SoundEngine.synth) SoundEngine.synth.triggerAttackRelease(isDouble ? 'A5' : 'E5', '32n'); } catch (e) {}
+      },
+
+      spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 170;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            color,
+            size: 2.5 + Math.random() * 3.5,
+            life: 0.65 + Math.random() * 0.35
+          });
+        }
+      },
+
+      addPopup(x, y, text, color) {
+        this.popups.push({ x, y, text, color, life: 1.0 });
+      },
+
+      updateHUD() {
+        document.getElementById('g7GiftsText').textContent = `🎁 ${this.giftsCollected} / ${this.gifts.length}`;
+        document.getElementById('g7GatesText').textContent =
+          this.mode === 'free' ? '✨ Вільний' : `🔮 ${this.gatesUnlocked} / ${this.gates.length}`;
+        const pct = this.player ? Math.min(100, Math.max(0, Math.round((this.player.x / this.finishX) * 100))) : 0;
+        document.getElementById('g7ProgressText').textContent = `🏁 ${pct}%`;
+      },
+
+      loop(timestamp) {
+        if (!this.running) return;
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.035);
+        this.lastTime = timestamp;
+
+        if (!this.pausedForGate) this.update(dt);
+        this.draw();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      update(dt) {
+        this.elapsed += dt;
+        const p = this.player;
+
+        // 1. Рухомі платформи та батути
+        for (const plat of this.platforms) {
+          plat.prevX = plat.x;
+          plat.prevY = plat.y;
+          if (plat.type === 'moveX') {
+            plat.x = plat.baseX + Math.sin(this.elapsed * plat.speed + plat.phase) * plat.range;
+          } else if (plat.type === 'moveY') {
+            plat.y = plat.baseY + Math.sin(this.elapsed * plat.speed + plat.phase) * plat.range;
+          } else if (plat.type === 'bounce' && plat.bounceAnim > 0) {
+            plat.bounceAnim = Math.max(0, plat.bounceAnim - dt * 4);
+          }
+          plat.dx = plat.x - plat.prevX;
+          plat.dy = plat.y - plat.prevY;
+        }
+
+        if (this.onPlatform) {
+          p.x += this.onPlatform.dx;
+          p.y += this.onPlatform.dy;
+        }
+
+        // 2. Горизонтальний рух
+        const moveSpeed = 250;
+        if (this.keys.left && !this.keys.right) {
+          p.vx = -moveSpeed;
+          p.facing = -1;
+          p.runAnim += dt * 11;
+        } else if (this.keys.right && !this.keys.left) {
+          p.vx = moveSpeed;
+          p.facing = 1;
+          p.runAnim += dt * 11;
+        } else {
+          p.vx *= Math.pow(0.001, dt);
+          if (Math.abs(p.vx) < 8) p.vx = 0;
+        }
+
+        // 3. Стрибки
+        if (p.grounded) {
+          p.coyoteTimer = 0.11;
+          p.jumpsLeft = 2;
+        } else {
+          p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+        }
+
+        if (p.jumpBuffer > 0) {
+          p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+          if (p.coyoteTimer > 0) {
+            p.vy = -545;
+            p.grounded = false;
+            p.coyoteTimer = 0;
+            p.jumpBuffer = 0;
+            p.jumpsLeft = 1;
+            this.onPlatform = null;
+            this.playJumpSound(false);
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#f8fafc', 7);
+          } else if (p.jumpsLeft > 0) {
+            p.vy = -480;
+            p.jumpsLeft = 0;
+            p.jumpBuffer = 0;
+            this.onPlatform = null;
+            this.playJumpSound(true);
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#38bdf8', 11);
+          }
+        }
+
+        // 4. Гравітація
+        const prevBottom = p.y + p.h;
+        p.vy = Math.min(820, p.vy + 1320 * dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.x = Math.max(8, Math.min(this.worldW - p.w - 8, p.x));
+
+        // 5. Колізія з платформами
+        p.grounded = false;
+        this.onPlatform = null;
+        if (p.vy >= 0) {
+          for (const plat of this.platforms) {
+            const horizOverlap = p.x + p.w - 6 > plat.x && p.x + 6 < plat.x + plat.w;
+            const wasAbove = prevBottom <= plat.prevY + 14;
+            const nowTouching = p.y + p.h >= plat.y;
+
+            if (horizOverlap && wasAbove && nowTouching) {
+              if (plat.type === 'bounce') {
+                p.y = plat.y - p.h;
+                p.vy = -730;
+                p.grounded = false;
+                p.jumpsLeft = 1;
+                plat.bounceAnim = 1;
+                this.playJumpSound(true);
+                this.spawnParticles(p.x + p.w / 2, plat.y, '#fde047', 16);
+                this.addPopup(p.x + p.w / 2, p.y - 10, 'Уііі! ✨', '#fde047');
+              } else {
+                p.y = plat.y - p.h;
+                p.vy = 0;
+                p.grounded = true;
+                this.onPlatform = plat;
+              }
+              break;
+            }
+          }
+        }
+
+        // 6. Магічні Брами
+        for (const gate of this.gates) {
+          if (!gate.unlocked) {
+            const touchingGate =
+              p.x + p.w >= gate.x - 4 &&
+              p.x <= gate.x + gate.w &&
+              p.y + p.h > gate.y;
+            if (touchingGate) {
+              p.x = gate.x - p.w - 5;
+              p.vx = 0;
+              this.openGateModal(gate);
+              return;
+            }
+          }
+        }
+
+        // 7. Збір подарунків
+        for (const g of this.gifts) {
+          if (g.collected) continue;
+          const gy = g.y + Math.sin(this.elapsed * 3.2 + g.phase) * 5;
+          const dx = (p.x + p.w / 2) - g.x;
+          const dy = (p.y + p.h / 2) - gy;
+          if (dx * dx + dy * dy < 34 * 34) {
+            g.collected = true;
+            this.giftsCollected++;
+            App.addScore(15);
+            SoundEngine.playSuccess();
+            this.spawnParticles(g.x, gy, g.color, 15);
+            this.addPopup(g.x, gy - 14, '+15 🎁', '#fde047');
+            this.updateHUD();
+          }
+        }
+
+        // 8. Чекпоінти
+        for (const cp of this.checkpoints) {
+          if (!cp.activated && p.x + p.w / 2 >= cp.x) {
+            cp.activated = true;
+            this.checkpoint = { x: cp.x - 10, y: cp.y - p.h - 4 };
+            SoundEngine.playClick();
+            this.spawnParticles(cp.x, cp.y - 36, '#34d399', 16);
+            this.addPopup(cp.x, cp.y - 58, 'Чекпоінт! 🍬', '#34d399');
+          }
+        }
+
+        // 9. Падіння в сніг
+        if (p.y > this.worldH + 55) {
+          SoundEngine.playError();
+          p.x = this.checkpoint.x;
+          p.y = this.checkpoint.y;
+          p.vx = 0;
+          p.vy = 0;
+          p.jumpsLeft = 2;
+          this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#f8fafc', 18);
+          this.addPopup(p.x + p.w / 2, p.y - 12, 'Спробуй ще! ❄️', '#38bdf8');
+        }
+
+        // 10. Фініш рівня!
+        if (p.x + p.w >= this.finishX) {
+          this.finishLevel();
+          return;
+        }
+
+        // 11. Камера
+        const targetCam = p.x - this.viewW * 0.36;
+        const maxCam = Math.max(0, this.worldW - this.viewW);
+        const clampedCam = Math.max(0, Math.min(maxCam, targetCam));
+        this.cameraX += (clampedCam - this.cameraX) * Math.min(1, dt * 8);
+
+        // 12. Частинки та підписи
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 48 * dt;
+          this.popups[i].life -= dt * 1.1;
+          if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+        }
+
+        this.updateHUD();
+      },
+
+      openGateModal(gate) {
+        this.pausedForGate = true;
+        this.activeGate = gate;
+        this.keys.left = false;
+        this.keys.right = false;
+        SoundEngine.playClick();
+
+        const q = gate.question;
+        document.getElementById('g7GatePrompt').textContent = q.prompt;
+        document.getElementById('g7GateExpr').innerHTML = q.expr;
+        document.getElementById('g7GateHint').classList.add('hidden');
+
+        const optsEl = document.getElementById('g7GateOptions');
+        optsEl.innerHTML = '';
+
+        shuffle(q.options).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive btn-gold math-expr rounded-2xl py-3 px-4 text-lg font-extrabold cursor-pointer flex items-center justify-center';
+          btn.innerHTML = opt;
+          btn.onclick = () => this.answerGate(opt, btn);
+          optsEl.appendChild(btn);
+        });
+
+        document.getElementById('g7GateOverlay').classList.remove('hidden');
+      },
+
+      answerGate(chosen, btnEl) {
+        const gate = this.activeGate;
+        if (!gate) return;
+        const q = gate.question;
+
+        if (chosen === q.correct) {
+          gate.unlocked = true;
+          this.gatesUnlocked++;
+          App.addScore(30);
+          SoundEngine.playSuccess();
+          this.spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, '#38bdf8', 28);
+          this.spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, '#fde047', 16);
+          this.addPopup(gate.x + 10, gate.y + 30, 'Браму відкрито! +30 🔮', '#34d399');
+
+          document.getElementById('g7GateOverlay').classList.add('hidden');
+          this.pausedForGate = false;
+          this.activeGate = null;
+          this.lastTime = performance.now();
+          this.updateHUD();
+        } else {
+          SoundEngine.playError();
+          btnEl.classList.add('animate-shake');
+          setTimeout(() => btnEl.classList.remove('animate-shake'), 420);
+          const hintEl = document.getElementById('g7GateHint');
+          hintEl.innerHTML = `🧙‍♂️ <strong>Підказка:</strong> ${q.hint}`;
+          hintEl.classList.remove('hidden');
+        }
+      },
+
+      finishLevel() {
+        this.stop();
+        this.completedLevels[this.currentLevelIdx] = true;
+        this.updateLevelButtons();
+
+        const completedCount = this.completedLevels.filter(Boolean).length;
+        // 1 зірка за кожен пройдений рівень (всі 3 рівні = 3 ⭐!)
+        if (completedCount > App.state.stars[7]) {
+          App.state.stars[7] = completedCount;
+          App.updateUI();
+        }
+
+        const cfg = this.levelConfigs[this.currentLevelIdx];
+        SoundEngine.playWinMelody();
+        SnowBackground.launchFireworks(4);
+
+        if (this.currentLevelIdx < 2) {
+          // Показуємо красивий екран переходу до наступного рівня прямо в грі!
+          document.getElementById('g7StartEmoji').textContent = '🎉🛷⭐';
+          document.getElementById('g7StartTitle').textContent = `${cfg.name} пройдено!`;
+          document.getElementById('g7StartDesc').innerHTML =
+            `Зібрано подарунків: <strong class="text-amber-300">${this.giftsCollected} з ${this.gifts.length}</strong>! Ти заробив зірку для Ялинки (${completedCount}/3 ⭐). Готовий до наступного зимового світу?`;
+          document.getElementById('g7StartBtn').textContent = '🔄 Пройти ще раз';
+          document.getElementById('g7NextLvlOverlayBtn').classList.remove('hidden');
+          document.getElementById('g7StartOverlay').classList.remove('hidden');
+        } else {
+          // Фінал 3-го рівня — урочисте нагородження!
+          App.awardStars(7, completedCount, `Неймовірно! Ти пройшов <strong>${cfg.name}</strong> (подарунків: <strong>${this.giftsCollected}/${this.gifts.length}</strong>)! Загалом підкорено рівнів Санти: <strong>${completedCount} з 3</strong>!`);
+        }
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        if (!ctx || !this.theme) return;
+
+        ctx.save();
+        ctx.scale(this.scale, this.scale);
+
+        const vw = this.viewW;
+        const vh = this.worldH;
+
+        // 1. Небо поточної локації
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
+        skyGrad.addColorStop(0, this.theme.skyTop);
+        skyGrad.addColorStop(0.65, this.theme.skyMid);
+        skyGrad.addColorStop(1, this.theme.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // Північне сяйво для рівнів 2 та 3
+        if (this.theme.aurora) {
+          const aurGrad = ctx.createLinearGradient(0, 30, vw, 170);
+          aurGrad.addColorStop(0, 'rgba(52, 211, 153, 0.04)');
+          aurGrad.addColorStop(0.35, 'rgba(52, 211, 153, 0.22)');
+          aurGrad.addColorStop(0.65, 'rgba(168, 85, 247, 0.22)');
+          aurGrad.addColorStop(1, 'rgba(56, 189, 248, 0.05)');
+          ctx.fillStyle = aurGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 120);
+          for (let x = 0; x <= vw; x += 40) {
+            const y = 72 + Math.sin(x * 0.012 + this.elapsed * 0.9) * 24;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(vw, 175);
+          ctx.lineTo(0, 175);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Місяць
+        const moonX = vw * 0.82 - this.cameraX * 0.03;
+        ctx.beginPath();
+        ctx.arc(moonX, 74, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef9c3';
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Зірочки
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        for (let i = 0; i < 30; i++) {
+          const sx = ((i * 137 - this.cameraX * 0.08) % (vw + 60) + (vw + 60)) % (vw + 60) - 30;
+          const sy = 18 + (i * 41) % 165;
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 3 === 0) ? 2 : 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Далекі гори
+        ctx.fillStyle = this.theme.mountain;
+        for (let m = -1; m < 10; m++) {
+          const mx = m * 260 - (this.cameraX * 0.18) % 260;
+          ctx.beginPath();
+          ctx.moveTo(mx, vh);
+          ctx.lineTo(mx + 130, 185);
+          ctx.lineTo(mx + 260, vh);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Ялинки на середньому плані
+        ctx.fillStyle = this.theme.tree;
+        for (let t = -1; t < 18; t++) {
+          const tx = t * 110 - (this.cameraX * 0.42) % 110;
+          const th = 70 + (t % 3) * 18;
+          ctx.beginPath();
+          ctx.moveTo(tx + 30, vh - th);
+          ctx.lineTo(tx, vh);
+          ctx.lineTo(tx + 60, vh);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Світові координати
+        ctx.save();
+        ctx.translate(-this.cameraX, 0);
+
+        // Платформи
+        for (const plat of this.platforms) {
+          if (plat.x + plat.w < this.cameraX - 60 || plat.x > this.cameraX + vw + 60) continue;
+
+          if (plat.type === 'bounce') {
+            const squish = plat.bounceAnim ? Math.sin(plat.bounceAnim * Math.PI) * 5 : 0;
+            ctx.fillStyle = '#e11d48';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y + squish, plat.w, plat.h - squish * 0.5, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(plat.x + 8, plat.y + 3 + squish, plat.w - 16, 4);
+            continue;
+          }
+
+          if (plat.type === 'moveX' || plat.type === 'moveY') {
+            const grad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h);
+            grad.addColorStop(0, this.currentLevelIdx === 2 ? '#c084fc' : '#38bdf8');
+            grad.addColorStop(1, this.currentLevelIdx === 2 ? '#6d28d9' : '#0369a1');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 12px Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(plat.type === 'moveX' ? '◄  ►' : '▲ ▼', plat.x + plat.w / 2, plat.y + plat.h / 2 + 1);
+          } else {
+            ctx.fillStyle = this.currentLevelIdx === 1 ? '#1e3a5f' : '#472a1c';
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y + 6, plat.w, plat.h - 6, 8);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.roundRect(plat.x - 2, plat.y, plat.w + 4, 14, 7);
+            ctx.fill();
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(plat.x + 4, plat.y + 11, plat.w - 8, 3);
+          }
+        }
+
+        // Чекпоінти
+        for (const cp of this.checkpoints) {
+          ctx.strokeStyle = cp.activated ? '#34d399' : '#cbd5e1';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y);
+          ctx.lineTo(cp.x, cp.y - 46);
+          ctx.stroke();
+
+          ctx.fillStyle = cp.activated ? '#fde047' : '#fb7185';
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y - 46);
+          ctx.lineTo(cp.x + 26, cp.y - 36);
+          ctx.lineTo(cp.x, cp.y - 26);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Магічні Брами
+        for (const gate of this.gates) {
+          if (gate.unlocked) {
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(gate.x + 6, gate.y, 16, gate.h);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+            ctx.fillRect(gate.x + 6, gate.y, 16, gate.h);
+          } else {
+            const gGrad = ctx.createLinearGradient(gate.x, gate.y, gate.x + gate.w, gate.y + gate.h);
+            gGrad.addColorStop(0, '#38bdf8');
+            gGrad.addColorStop(0.5, '#818cf8');
+            gGrad.addColorStop(1, '#38bdf8');
+            ctx.save();
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = gGrad;
+            ctx.beginPath();
+            ctx.roundRect(gate.x, gate.y, gate.w, gate.h, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.font = '22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔮', gate.x + gate.w / 2, gate.y + gate.h / 2);
+          }
+        }
+
+        // Подарунки
+        for (const g of this.gifts) {
+          if (g.collected) continue;
+          const gy = g.y + Math.sin(this.elapsed * 3.2 + g.phase) * 5;
+          ctx.save();
+          ctx.translate(g.x, gy);
+          ctx.shadowColor = g.color;
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.roundRect(-13, -13, 26, 26, 5);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-3, -13, 6, 26);
+          ctx.fillRect(-13, -3, 26, 6);
+          ctx.beginPath();
+          ctx.arc(-4, -15, 4, 0, Math.PI * 2);
+          ctx.arc(4, -15, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        this.drawFinishZone(ctx);
+        this.drawSanta(ctx, this.player);
+
+        for (const pt of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const pop of this.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.font = '800 15px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+        ctx.restore();
+      },
+
+      drawFinishZone(ctx) {
+        const fx = this.finishX;
+        const fy = 340;
+
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.moveTo(fx + 85, fy - 120);
+        ctx.lineTo(fx + 40, fy - 15);
+        ctx.lineTo(fx + 130, fy - 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(fx + 77, fy - 15, 16, 15);
+
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⭐', fx + 85, fy - 122);
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(fx - 10, fy - 2);
+        ctx.lineTo(fx + 74, fy - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(fx, fy - 34, 68, 28, [6, 6, 14, 14]);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 14px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ФІНІШ ${this.currentLevelIdx + 1} 🎄`, fx + 34, fy - 52);
+      },
+
+      drawSanta(ctx, p) {
+        const cx = p.x + p.w / 2;
+        const cy = p.y + p.h / 2;
+        const legSwing = p.grounded && Math.abs(p.vx) > 20 ? Math.sin(p.runAnim) * 6 : 0;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(p.facing, 1);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-10 + legSwing, 14, 9, 9, 3);
+        ctx.roundRect(1 - legSwing, 14, 9, 9, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.roundRect(-13, -4, 26, 21, 7);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-13, 12, 26, 5);
+        ctx.fillRect(-2, -3, 4, 16);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-13, 5, 26, 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-3, 4, 7, 6);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -11, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(2, -5, 8.5, 0, Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(4, -12, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.moveTo(-11, -16);
+        ctx.quadraticCurveTo(0, -32, 11, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-6, -24);
+        ctx.lineTo(-15, -18);
+        ctx.lineTo(-8, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-12, -19, 24, 5, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-15, -17, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    };
+
+    /* ===========================================================
+       11. БЕЗПЕЧНИЙ ЗАПУСК ПІСЛЯ ЗАВАНТАЖЕННЯ СТОРІНКИ
+       =========================================================== */
+    window.onload = function () {
+      try {
+        SnowBackground.init();
+        App.init();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
