@@ -1,0 +1,3581 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новорічна Майстерня Алгебри — 7 клас</title>
+
+  <!-- Підключення Tailwind CSS для адаптивної верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Підключення Tone.js для синтезованих святкових звукових ефектів -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Святкові та добре читабельні шрифти з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #071126;
+      --bg-mid: #10254a;
+      --gold: #fbbf24;
+      --crimson: #e11d48;
+      --emerald: #10b981;
+      --ice: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1b386e 0%, #0d1d3d 50%, #060d1f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Фоновий canvas для снігу та феєрверків */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Скляні святкові панелі */
+    .frost-panel {
+      background: rgba(15, 31, 66, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 210, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Кнопки з 3D-ефектом і градієнтом */
+    .btn-festive {
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+
+    .btn-festive:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-festive:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2px solid #fef08a;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 2px solid #fda4af;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border: 2px solid #6ee7b7;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #7dd3fc;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #ffffff;
+      border: 2px solid #c4b5fd;
+    }
+
+    /* Анімації для лампочок, зірок та помилок */
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-twinkle {
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Математична типографіка */
+    .math-expr {
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .math-expr sup {
+      font-size: 0.65em;
+      top: -0.48em;
+      position: relative;
+      font-weight: 800;
+    }
+
+    /* Лампочки гірлянди у грі 2 */
+    .garland-bulb {
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .garland-bulb::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 12px;
+      background: linear-gradient(90deg, #94a3b8, #e2e8f0, #64748b);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .garland-bulb.selected {
+      transform: scale(1.1) translateY(-4px);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.9), 0 0 0 4px #fde047;
+      z-index: 10;
+    }
+
+    /* Ігровий canvas для мінігри 1 */
+    #catcherCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, #0b1b3f 0%, #153166 72%, #e2e8f0 94%, #f8fafc 100%);
+    }
+
+    /* Ігровий canvas для мінігри 5 (платформер Санти) */
+    #santaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, #091533 0%, #163063 60%, #1e4278 100%);
+    }
+
+    /* Колесо вибору у Кузні Подарунків (гра 3) */
+    .dial-option {
+      transition: all 0.16s ease;
+    }
+    .dial-option.active {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border-color: #fef08a;
+      transform: scale(1.04);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+    }
+
+    /* Анімація руху вагона у грі 4 */
+    @keyframes trainChug {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .train-chug {
+      animation: trainChug 0.7s ease-in-out infinite;
+    }
+
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+  <!-- Фоновий Canvas зі сніжинками та новорічними феєрверками -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Спливаюче повідомлення (заміна alert) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Верхня навігаційна панель -->
+  <header class="relative z-20 w-full px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-6xl mx-auto frost-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Логотип та назва -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="App.showHub()">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-2xl shadow-lg border border-amber-200/40">
+          🎄
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-xl text-amber-300 leading-tight">
+            Новорічна Майстерня Алгебри
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-200/90 font-semibold">
+            7 клас • Одночлени та многочлени
+          </p>
+        </div>
+      </div>
+
+      <!-- Статистика та кнопки дій -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-slate-900/70 border border-amber-400/30 rounded-xl px-3 py-1.5">
+          <span class="text-lg">⭐</span>
+          <span id="headerStars" class="font-display font-extrabold text-amber-300 text-sm sm:text-base">0 / 15</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-900/70 border border-sky-400/30 rounded-xl px-3 py-1.5">
+          <span class="text-lg">❄️</span>
+          <span id="headerScore" class="font-display font-extrabold text-sky-300 text-sm sm:text-base">0</span>
+        </div>
+
+        <button onclick="App.openTheory()" class="btn-festive btn-blue rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+          <span>📖</span>
+          <span>Шпаргалка</span>
+        </button>
+
+        <button id="soundToggleBtn" onclick="SoundEngine.toggle()" class="btn-festive bg-slate-800 hover:bg-slate-700 border border-slate-500/50 rounded-xl px-3 py-1.5 text-sm font-bold text-white" title="Увімкнути/вимкнути звук">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основний контейнер сторінки -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 0: ГОЛОВНА ПЛОЩА (ХАБ З ЯЛИНКОЮ ТА ВИБОРОМ ІГОР)     -->
+    <!-- ========================================================= -->
+    <section id="hubView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Ліва колонка: Новорічна Ялинка та прогрес -->
+      <div class="lg:col-span-5 frost-panel rounded-3xl p-5 flex flex-col items-center justify-between text-center">
+        <div class="w-full">
+          <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 rounded-full px-3 py-1 text-xs font-bold text-emerald-200 mb-2">
+            ✨ Святкова місія
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+            Прикрась Головну Ялинку!
+          </h2>
+          <p class="text-sm text-sky-100/80 mt-1">
+            Проходь математичні мініігри, щоб зібрати прикраси та запалити Новорічну Зірку.
+          </p>
+        </div>
+
+        <!-- Інтерактивна SVG-ялинка -->
+        <div class="relative w-full max-w-[290px] my-3">
+          <svg id="treeSvg" viewBox="0 0 260 300" class="w-full h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]">
+            <defs>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+                <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="pineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="50%" stop-color="#059669" />
+                <stop offset="100%" stop-color="#065f46" />
+              </linearGradient>
+            </defs>
+
+            <!-- Сніговий пагорб -->
+            <ellipse cx="130" cy="282" rx="108" ry="16" fill="#e2e8f0" opacity="0.9" />
+            <!-- Стовбур -->
+            <rect x="114" y="242" width="32" height="36" rx="5" fill="#78350f" />
+
+            <!-- Яруси ялинки -->
+            <polygon points="130,135 42,250 218,250" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="130,88 58,195 202,195" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="130,44 76,138 184,138" fill="url(#pineGrad)" stroke="#047857" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Сніжок на гілках -->
+            <path d="M98 112 Q114 120 130 112 Q146 120 162 112" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <path d="M76 172 Q103 184 130 172 Q157 184 184 172" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <path d="M58 232 Q94 246 130 232 Q166 246 202 232" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+
+            <!-- Гірлянда (вмикається при прогресі) -->
+            <g id="treeGarland" opacity="0.2">
+              <path d="M90 128 Q130 144 170 128" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5 5" />
+              <path d="M72 184 Q130 206 188 184" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 5" />
+              <path d="M56 238 Q130 260 204 238" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="5 5" />
+            </g>
+
+            <!-- Сяйво верхівкової зірки -->
+            <circle id="treeStarHalo" cx="130" cy="36" r="34" fill="url(#starGlow)" opacity="0" />
+
+            <!-- Верхівкова зірка -->
+            <polygon id="treeTopStar" points="130,12 136,28 153,28 139,38 144,54 130,44 116,54 121,38 107,28 124,28"
+              fill="#64748b" stroke="#cbd5e1" stroke-width="2" />
+
+            <!-- Контейнер для зароблених іграшок (додаються динамічно через JS) -->
+            <g id="treeOrnamentsLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Прогрес-бар прикрашання -->
+        <div class="w-full space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-sky-200 mb-1">
+              <span>Магія свята</span>
+              <span id="treeProgressText">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-900/80 rounded-full overflow-hidden border border-sky-400/25">
+              <div id="treeProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button id="celebrateBtn" onclick="App.openDiploma()" class="w-full btn-festive btn-gold rounded-2xl py-2.5 px-4 font-display font-extrabold text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>🎆</span>
+            <span id="celebrateBtnText">Запалити Ялинку! (потрібно 4 ⭐)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Права колонка: 4 мініігри -->
+      <div class="lg:col-span-7 flex flex-col gap-4 justify-between">
+        <div class="frost-panel rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">
+              🎮 Обери Новорічну Мінігру
+            </h2>
+            <span class="text-xs font-bold text-sky-200 bg-sky-500/20 border border-sky-400/30 rounded-full px-3 py-1">
+              Заробляй до 3 ⭐ в кожній!
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <!-- Картка Гри 1 -->
+            <div class="bg-gradient-to-br from-sky-900/75 to-indigo-950/85 border border-sky-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-sky-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-3xl">🛷</span>
+                  <div id="stars-game1" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/30 mb-1.5">
+                  Аркада • Одночлени
+                </span>
+                <h3 class="font-display font-extrabold text-lg text-white">Сніговий Ловець</h3>
+                <p class="text-xs sm:text-sm text-sky-100/80 mt-1">
+                  Керуй санями, лови справжні <strong>одночлени</strong> або <strong>подібні доданки</strong> та ухиляйся від пасток!
+                </p>
+              </div>
+              <button onclick="App.startGame(1)" class="w-full btn-festive btn-blue rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Грати! ❄️
+              </button>
+            </div>
+
+            <!-- Картка Гри 2 -->
+            <div class="bg-gradient-to-br from-emerald-900/70 to-teal-950/85 border border-emerald-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-3xl">💡</span>
+                  <div id="stars-game2" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 mb-1.5">
+                  Головоломка • Подібні члени
+                </span>
+                <h3 class="font-display font-extrabold text-lg text-white">Фабрика Гірлянд</h3>
+                <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+                  Знаходь пари <strong>подібних доданків</strong> на святковій гірлянді та зводь многочлен до стандартного вигляду!
+                </p>
+              </div>
+              <button onclick="App.startGame(2)" class="w-full btn-festive btn-green rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Грати! ✨
+              </button>
+            </div>
+
+            <!-- Картка Гри 3 -->
+            <div class="bg-gradient-to-br from-rose-900/70 to-amber-950/85 border border-rose-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-rose-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-3xl">🎁</span>
+                  <div id="stars-game3" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/30 mb-1.5">
+                  Конструктор • Степені
+                </span>
+                <h3 class="font-display font-extrabold text-lg text-white">Кузня Подарунків</h3>
+                <p class="text-xs sm:text-sm text-rose-100/80 mt-1">
+                  Збери правильний результат <strong>множення одночленів</strong> та <strong>піднесення до степеня</strong> на чарівному верстаті!
+                </p>
+              </div>
+              <button onclick="App.startGame(3)" class="w-full btn-festive btn-red rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Грати! 🎀
+              </button>
+            </div>
+
+            <!-- Картка Гри 4 -->
+            <div class="bg-gradient-to-br from-purple-900/70 to-indigo-950/85 border border-purple-400/35 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-purple-300 transition">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-3xl">🚂</span>
+                  <div id="stars-game4" class="text-base tracking-widest">☆☆☆</div>
+                </div>
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/30 mb-1.5">
+                  Експрес • Многочлени
+                </span>
+                <h3 class="font-display font-extrabold text-lg text-white">Новорічний Експрес</h3>
+                <p class="text-xs sm:text-sm text-purple-100/80 mt-1">
+                  Розкривай дужки, додавай і множ <strong>многочлени</strong>, винось спільний множник, щоб потяг встиг до свята!
+                </p>
+              </div>
+              <button onclick="App.startGame(4)" class="w-full btn-festive btn-purple rounded-xl py-2.5 font-display font-extrabold text-sm">
+                Грати! 🚂
+              </button>
+            </div>
+
+            <!-- Картка Гри 5 (2D-платформер із Сантою) -->
+            <div class="sm:col-span-2 bg-gradient-to-r from-amber-900/75 via-rose-900/70 to-indigo-950/85 border-2 border-amber-400/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-amber-300 transition shadow-lg">
+              <div class="flex-1">
+                <div class="flex items-center justify-between sm:justify-start sm:gap-4 mb-1.5">
+                  <span class="text-3xl">🎅</span>
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40">
+                    2D Платформер • Новинка!
+                  </span>
+                  <div id="stars-game5" class="text-base tracking-widest ml-auto sm:ml-2">☆☆☆</div>
+                </div>
+                <h3 class="font-display font-extrabold text-lg sm:text-xl text-amber-200">Стрибки Санти</h3>
+                <p class="text-xs sm:text-sm text-amber-50/85 mt-1">
+                  Стрибай Сантою по снігових і <strong>рухомих платформах</strong>, відскакуй на батутах, збирай подарунки та відкривай <strong>Алгебра-брами</strong> (або грай у вільному режимі просто для фану!).
+                </p>
+              </div>
+              <button onclick="App.startGame(5)" class="w-full sm:w-auto btn-festive btn-gold rounded-xl px-6 py-3 font-display font-extrabold text-sm sm:text-base whitespace-nowrap">
+                Стрибати! 🎅🎁
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Коротка порада дня -->
+        <div class="frost-panel rounded-2xl px-4 py-3 flex items-center gap-3">
+          <div class="text-2xl sm:text-3xl">🧙‍♂️</div>
+          <p class="text-xs sm:text-sm text-sky-100/90 leading-snug">
+            <strong class="text-amber-300">Порада Чарівника:</strong> Якщо забудеш правило про степені, подібні доданки чи дужки — натисни кнопку <strong>«📖 Шпаргалка»</strong> у верхньому меню в будь-який момент гри!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 1: СНІГОВИЙ ЛОВЕЦЬ (АРКАДА НА CANVAS)             -->
+    <!-- ========================================================= -->
+    <section id="game1View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-5">
+        <!-- Шапка мінігри -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-sky-300">🛷 Сніговий Ловець</h2>
+              <p class="text-xs text-sky-100/75">Рухай сани мишкою, пальцем або стрілками ⬅️ ➡️</p>
+            </div>
+          </div>
+
+          <!-- Перемикач режиму гри 1 -->
+          <div class="flex items-center gap-2">
+            <button id="g1Mode1Btn" onclick="Game1.setMode('monomial')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-300">
+              Режим 1: Одночлени
+            </button>
+            <button id="g1Mode2Btn" onclick="Game1.setMode('like')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-sky-200 border-slate-600">
+              Режим 2: Подібні
+            </button>
+          </div>
+        </div>
+
+        <!-- Панель цілі та статистики -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
+          <div class="bg-slate-900/80 border border-amber-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-amber-200/80 font-bold">Твоя ціль</div>
+            <div id="g1TargetText" class="font-display font-extrabold text-sm sm:text-lg text-amber-300 mt-0.5">Лови ОДНОЧЛЕНИ</div>
+          </div>
+          <div class="bg-slate-900/80 border border-emerald-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-bold">Зібрано</div>
+            <div id="g1ProgressText" class="font-display font-extrabold text-base sm:text-lg text-emerald-300 mt-0.5">0 / 8</div>
+          </div>
+          <div class="bg-slate-900/80 border border-rose-400/40 rounded-2xl p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Життя</div>
+            <div id="g1LivesText" class="text-base sm:text-lg mt-0.5">❤️❤️❤️</div>
+          </div>
+        </div>
+
+        <!-- Контейнер Canvas -->
+        <div id="catcherContainer" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-sky-400/40 shadow-inner">
+          <canvas id="catcherCanvas"></canvas>
+
+          <!-- Оверлей старту / завершення всередині арени -->
+          <div id="g1Overlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-10">
+            <div id="g1OverlayEmoji" class="text-5xl mb-2">🛷</div>
+            <h3 id="g1OverlayTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300 mb-2">
+              Готовий ловити одночлени?
+            </h3>
+            <p id="g1OverlayDesc" class="text-sm text-sky-100 max-w-md mb-5">
+              Лови сніжки, на яких записані <strong>одночлени</strong> (добуток чисел, змінних та їхніх натуральних степенів, наприклад <span class="text-amber-300 font-bold">5x²y</span>). Уникай виразів зі знаками <strong>+</strong>, <strong>−</strong> між доданками або ділення на змінну!
+            </p>
+            <button id="g1StartBtn" onclick="Game1.startRun()" class="btn-festive btn-gold rounded-2xl px-7 py-3 font-display font-extrabold text-base">
+              Поїхали! ❄️
+            </button>
+          </div>
+        </div>
+
+        <!-- Сенсорні кнопки керування поза canvas (зручно на телефоні) -->
+        <div class="flex items-center justify-center gap-4 mt-4">
+          <button id="g1LeftBtn" class="btn-festive btn-blue rounded-2xl px-7 py-3 text-lg font-extrabold flex-1 max-w-[160px]" aria-label="Вліво">
+            ⬅️ Вліво
+          </button>
+          <button onclick="Game1.startRun()" class="btn-festive bg-slate-800 border border-slate-500/60 rounded-2xl px-4 py-3 text-sm font-bold text-sky-200">
+            🔄 Заново
+          </button>
+          <button id="g1RightBtn" class="btn-festive btn-blue rounded-2xl px-7 py-3 text-lg font-extrabold flex-1 max-w-[160px]" aria-label="Вправо">
+            Вправо ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 2: ФАБРИКА ГІРЛЯНД (ЗВЕДЕННЯ ПОДІБНИХ ДОДАНКІВ)    -->
+    <!-- ========================================================= -->
+    <section id="game2View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-emerald-300">💡 Фабрика Гірлянд</h2>
+              <p class="text-xs sm:text-sm text-emerald-100/80">Обери дві <strong>подібні</strong> лампочки, щоб злити їх в одну!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="g2LevelBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Гірлянда 1 / 6
+            </span>
+            <span id="g2MistakesBadge" class="bg-slate-900/70 border border-rose-400/30 text-rose-300 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Помилки: 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Зона гірлянди з дротом -->
+        <div class="relative bg-slate-950/60 border border-emerald-400/25 rounded-3xl p-5 sm:p-8 mb-4 overflow-hidden">
+          <!-- Декоративний дріт -->
+          <div class="absolute top-6 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-700 to-transparent opacity-80"></div>
+
+          <div class="text-center mb-5">
+            <span class="text-xs uppercase tracking-wider font-bold text-sky-300/80">Поточний многочлен на гірлянді:</span>
+            <div id="g2PolyPreview" class="math-expr text-xl sm:text-2xl font-extrabold text-amber-200 mt-1"></div>
+          </div>
+
+          <!-- Контейнер лампочок -->
+          <div id="g2BulbsContainer" class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 pt-3 pb-2 min-h-[120px]"></div>
+        </div>
+
+        <!-- Панель магічного злиття (з'являється коли обрано 2 подібні лампочки) -->
+        <div id="g2MergeBox" class="hidden bg-gradient-to-r from-amber-900/50 via-yellow-900/40 to-amber-900/50 border-2 border-amber-400/60 rounded-2xl p-4 text-center animate-pop mb-4">
+          <p class="text-xs sm:text-sm font-bold text-amber-200 mb-2">
+            ✨ Подібні доданки знайдено! Обери правильний результат злиття:
+          </p>
+          <div id="g2MergeEquation" class="math-expr text-xl sm:text-2xl font-extrabold text-white mb-4"></div>
+          <div id="g2MergeOptions" class="flex flex-wrap justify-center gap-3"></div>
+        </div>
+
+        <!-- Підказка / статус -->
+        <div id="g2StatusBox" class="bg-slate-900/70 border border-sky-400/25 rounded-2xl p-3.5 text-center text-sm text-sky-100">
+          👆 Натисни на дві лампочки з однаковою буквеною частиною (наприклад, <span class="math-expr text-amber-300 font-bold">3x<sup>2</sup></span> та <span class="math-expr text-amber-300 font-bold">+5x<sup>2</sup></span>).
+        </div>
+
+        <!-- Кнопка переходу до наступної гірлянди (з'являється після завершення рівня) -->
+        <div id="g2NextArea" class="hidden mt-4 text-center">
+          <button id="g2NextBtn" onclick="Game2.nextLevel()" class="btn-festive btn-gold rounded-2xl px-8 py-3 font-display font-extrabold text-base">
+            Наступна гірлянда ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 3: КУЗНЯ ПОДАРУНКІВ (МНОЖЕННЯ ОДНОЧЛЕНІВ/СТЕПЕНІ) -->
+    <!-- ========================================================= -->
+    <section id="game3View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-rose-300">🎁 Кузня Подарунків</h2>
+              <p class="text-xs sm:text-sm text-rose-100/80">Спрости вираз та збери одночлен у стандартному вигляді!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="g3LevelBadge" class="bg-rose-500/20 border border-rose-400/40 text-rose-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Подарунок 1 / 6
+            </span>
+          </div>
+        </div>
+
+        <!-- Святковий сувій із завданням -->
+        <div class="bg-gradient-to-br from-amber-100 to-amber-200 text-slate-900 rounded-3xl p-5 sm:p-6 text-center shadow-xl border-4 border-amber-400/80 mb-5 relative">
+          <span class="inline-block bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full mb-2">
+            Рецепт подарунка
+          </span>
+          <div id="g3TaskExpr" class="math-expr text-2xl sm:text-4xl font-black text-slate-900 my-1"></div>
+          <p class="text-xs sm:text-sm font-bold text-amber-900/80 mt-2">
+            Обери коефіцієнт та степені змінних нижче, щоб запакувати коробку!
+          </p>
+        </div>
+
+        <!-- 3 колонки-конструктори -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+          <!-- Колонка 1: Коефіцієнт -->
+          <div class="bg-slate-900/75 border border-amber-400/30 rounded-2xl p-4">
+            <div class="text-center text-xs uppercase tracking-wider font-extrabold text-amber-300 mb-3">
+              1. Коефіцієнт
+            </div>
+            <div id="g3ColCoeff" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Колонка 2: Перша змінна -->
+          <div class="bg-slate-900/75 border border-sky-400/30 rounded-2xl p-4">
+            <div id="g3LabelVar1" class="text-center text-xs uppercase tracking-wider font-extrabold text-sky-300 mb-3">
+              2. Перша змінна
+            </div>
+            <div id="g3ColVar1" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Колонка 3: Друга змінна -->
+          <div class="bg-slate-900/75 border border-emerald-400/30 rounded-2xl p-4">
+            <div id="g3LabelVar2" class="text-center text-xs uppercase tracking-wider font-extrabold text-emerald-300 mb-3">
+              3. Друга змінна
+            </div>
+            <div id="g3ColVar2" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Попередній перегляд зібраного одночлена + кнопка перевірки -->
+        <div class="bg-slate-950/70 border border-rose-400/35 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span id="g3GiftIcon" class="text-4xl">📦</span>
+            <div>
+              <div class="text-xs font-bold text-sky-200/80">Твій зібраний одночлен:</div>
+              <div id="g3AssembledPreview" class="math-expr text-2xl sm:text-3xl font-extrabold text-amber-300">
+                ?
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button id="g3CheckBtn" onclick="Game3.checkAnswer()" class="flex-1 sm:flex-none btn-festive btn-red rounded-2xl px-6 py-3 font-display font-extrabold text-sm sm:text-base">
+              Запакувати! 🎁
+            </button>
+            <button id="g3NextBtn" onclick="Game3.nextProblem()" class="hidden flex-1 sm:flex-none btn-festive btn-gold rounded-2xl px-6 py-3 font-display font-extrabold text-sm sm:text-base">
+              Далі ➡️
+            </button>
+          </div>
+        </div>
+
+        <!-- Зворотний зв'язок / Пояснення -->
+        <div id="g3Feedback" class="hidden mt-4 rounded-2xl p-4 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 4: НОВОРІЧНИЙ ЕКСПРЕС (ДІЇ З МНОГОЧЛЕНАМИ)        -->
+    <!-- ========================================================= -->
+    <section id="game4View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-purple-300">🚂 Новорічний Експрес</h2>
+              <p class="text-xs sm:text-sm text-purple-100/80">Завантаж правильний ящик у кожен вагон потяга!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="g4WagonBadge" class="bg-purple-500/20 border border-purple-400/40 text-purple-200 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              Вагон 1 / 8
+            </span>
+            <span id="g4ComboBadge" class="bg-amber-500/20 border border-amber-400/40 text-amber-300 font-display font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">
+              🔥 Комбо x1
+            </span>
+          </div>
+        </div>
+
+        <!-- Візуалізація маршруту потяга -->
+        <div class="bg-slate-950/70 border border-purple-400/30 rounded-2xl p-4 mb-5">
+          <div class="flex items-center justify-between text-xs font-bold text-sky-200 mb-2">
+            <span>🏔️ Майстерня</span>
+            <span id="g4TopicTag" class="bg-purple-600/40 border border-purple-400/40 px-2.5 py-0.5 rounded-full text-purple-100">
+              Тема
+            </span>
+            <span>🎄 Новорічна Площа</span>
+          </div>
+          <!-- Колія та потяг -->
+          <div class="relative h-10 flex items-center">
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="g4TrackFill" class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500" style="width: 10%;"></div>
+            </div>
+            <div id="g4TrainIcon" class="absolute text-2xl sm:text-3xl train-chug transition-all duration-500" style="left: 4%;">
+              🚂
+            </div>
+          </div>
+        </div>
+
+        <!-- Картка завдання вагона -->
+        <div class="bg-gradient-to-br from-indigo-900/80 to-purple-950/90 border-2 border-purple-400/50 rounded-3xl p-5 sm:p-7 text-center mb-5 shadow-lg">
+          <div id="g4PromptText" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-200 mb-2">
+            Спрости вираз:
+          </div>
+          <div id="g4QuestionExpr" class="math-expr text-2xl sm:text-4xl font-extrabold text-amber-300"></div>
+        </div>
+
+        <!-- 4 варіанти ящиків -->
+        <div id="g4OptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4"></div>
+
+        <!-- Пояснення Чарівника після відповіді -->
+        <div id="g4ExplainBox" class="hidden rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="g4ExplainIcon" class="text-2xl">🧙‍♂️</span>
+            <div>
+              <div id="g4ExplainTitle" class="font-display font-extrabold text-base"></div>
+              <div id="g4ExplainText" class="text-sm text-slate-100 mt-0.5 math-expr"></div>
+            </div>
+          </div>
+          <button id="g4NextBtn" onclick="Game4.nextQuestion()" class="w-full sm:w-auto btn-festive btn-gold rounded-2xl px-6 py-2.5 font-display font-extrabold text-sm whitespace-nowrap">
+            Наступний вагон ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- МІНІГРА 5: СТРИБКИ САНТИ (2D-ПЛАТФОРМЕР НА CANVAS)        -->
+    <!-- ========================================================= -->
+    <section id="game5View" class="hidden flex-col gap-4">
+      <div class="frost-panel rounded-3xl p-4 sm:p-5">
+        <!-- Шапка платформера -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <button onclick="App.showHub()" class="btn-festive bg-slate-800 border border-slate-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white">
+              ⬅️ На площу
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">🎅 Стрибки Санти</h2>
+              <p class="text-xs text-sky-100/80">Рух: ⬅️ ➡️ або A/D • Стрибок (є подвійний!): Пробіл / ⬆️ / W</p>
+            </div>
+          </div>
+
+          <!-- Перемикач режиму: з алгебра-брамами або вільна прогулянка -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="g5ModeAlgebraBtn" onclick="Game5.setMode('algebra')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-amber-500 text-slate-950 border-amber-200">
+              🧙‍♂️ З Алгебра-брамами
+            </button>
+            <button id="g5ModeFreeBtn" onclick="Game5.setMode('free')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-amber-200 border-slate-600">
+              🎮 Вільний режим
+            </button>
+          </div>
+        </div>
+
+        <!-- Статистика рівня -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3">
+          <div class="bg-slate-900/80 border border-rose-400/40 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Подарунки</div>
+            <div id="g5GiftsText" class="font-display font-extrabold text-base sm:text-lg text-amber-300 mt-0.5">🎁 0 / 12</div>
+          </div>
+          <div class="bg-slate-900/80 border border-sky-400/40 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-sky-200/80 font-bold">Алгебра-брами</div>
+            <div id="g5GatesText" class="font-display font-extrabold text-base sm:text-lg text-sky-300 mt-0.5">🔮 0 / 3</div>
+          </div>
+          <div class="bg-slate-900/80 border border-emerald-400/40 rounded-2xl p-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-bold">Маршрут</div>
+            <div id="g5ProgressText" class="font-display font-extrabold text-base sm:text-lg text-emerald-300 mt-0.5">🏁 0%</div>
+          </div>
+        </div>
+
+        <!-- Ігрова арена Canvas -->
+        <div id="santaContainer" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-inner">
+          <canvas id="santaCanvas"></canvas>
+
+          <!-- Стартовий оверлей -->
+          <div id="g5StartOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-10">
+            <div class="text-5xl mb-2 animate-float">🎅🎁</div>
+            <h3 id="g5StartTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300 mb-2">
+              Допоможи Санті дістатися до Саней!
+            </h3>
+            <p id="g5StartDesc" class="text-xs sm:text-sm text-sky-100 max-w-md mb-5">
+              Стрибай по снігових і <strong>рухомих платформах</strong>, користуйся <strong>подвійним стрибком</strong> у повітрі, збирай подарунки та розв’язуй короткі задачі біля <strong>Магічних Брам</strong>, щоб пройти далі!
+            </p>
+            <button onclick="Game5.startRun()" class="btn-festive btn-gold rounded-2xl px-8 py-3 font-display font-extrabold text-base">
+              Вперед, Санто! 🎄
+            </button>
+          </div>
+
+          <!-- Оверлей Магічної Алгебра-Брами -->
+          <div id="g5GateOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 animate-pop">
+            <div class="bg-gradient-to-b from-indigo-900/95 to-slate-900/95 border-2 border-sky-400/70 rounded-3xl p-4 sm:p-6 max-w-lg w-full shadow-2xl">
+              <div class="inline-flex items-center gap-1.5 bg-sky-500/25 border border-sky-300/40 text-sky-200 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                🔮 Магічна Алгебра-Брама
+              </div>
+              <p id="g5GatePrompt" class="text-xs sm:text-sm font-bold text-sky-100 mb-1">
+                Розв’яжи задачу, щоб розбити крижану браму й пройти далі:
+              </p>
+              <div id="g5GateExpr" class="math-expr text-2xl sm:text-3xl font-black text-amber-300 my-2.5"></div>
+              <div id="g5GateOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3"></div>
+              <div id="g5GateHint" class="hidden mt-3 text-xs sm:text-sm font-bold text-rose-200 bg-rose-950/70 border border-rose-400/40 rounded-xl p-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопки керування поза Canvas (ідеально для смартфонів і планшетів) -->
+        <div class="flex items-center justify-between gap-2 sm:gap-4 mt-4">
+          <div class="flex items-center gap-2 sm:gap-3 flex-1">
+            <button id="g5LeftBtn" class="btn-festive btn-blue rounded-2xl py-3 px-4 sm:px-6 text-base sm:text-lg font-extrabold flex-1 max-w-[130px]" aria-label="Вліво">
+              ⬅️
+            </button>
+            <button id="g5RightBtn" class="btn-festive btn-blue rounded-2xl py-3 px-4 sm:px-6 text-base sm:text-lg font-extrabold flex-1 max-w-[130px]" aria-label="Вправо">
+              ➡️
+            </button>
+          </div>
+
+          <button onclick="Game5.startRun()" class="btn-festive bg-slate-800 border border-slate-500/60 rounded-2xl px-3.5 py-3 text-xs sm:text-sm font-bold text-sky-200" title="Почати рівень заново">
+            🔄 Заново
+          </button>
+
+          <button id="g5JumpBtn" class="btn-festive btn-gold rounded-2xl py-3 px-5 sm:px-8 text-sm sm:text-base font-display font-extrabold min-w-[120px] sm:min-w-[160px]" aria-label="Стрибок">
+            ⬆️ Стрибок
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО: ШПАРГАЛКА ЧАРІВНИКА (ТЕОРІЯ 7 КЛАС)        -->
+  <!-- ========================================================= -->
+  <div id="theoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="frost-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border-2 border-sky-400/40 animate-pop">
+      <div class="px-5 py-4 bg-slate-900/80 border-b border-sky-400/25 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📖</span>
+          <h3 class="font-display font-extrabold text-lg sm:text-xl text-amber-300">Шпаргалка Чарівника (7 клас)</h3>
+        </div>
+        <button onclick="App.closeTheory()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-sky-50 leading-relaxed">
+        <!-- Блок 1 -->
+        <div class="bg-sky-950/60 border border-sky-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-sky-300 text-base mb-1.5">1. Одночлен, коефіцієнт і степінь</h4>
+          <p>
+            <strong>Одночлен</strong> — це добуток чисел, змінних та їхніх натуральних степенів.
+            Приклади: <span class="math-expr text-amber-300 font-bold">5x<sup>2</sup>y</span>, <span class="math-expr text-amber-300 font-bold">−7a<sup>3</sup></span>, <span class="math-expr text-amber-300 font-bold">12</span>.
+            <br/>❌ <em>Не є одночленами:</em> <span class="math-expr text-rose-300">x + 2</span> (є додавання), <span class="math-expr text-rose-300">5 / x</span> (ділення на змінну).
+          </p>
+          <p class="mt-2">
+            • <strong>Коефіцієнт</strong> — числовий множник у стандартному вигляді (для <span class="math-expr text-amber-300 font-bold">−4x<sup>2</sup>y<sup>3</sup></span> це <strong>−4</strong>).<br/>
+            • <strong>Степінь одночлена</strong> — сума показників усіх змінних (для <span class="math-expr text-amber-300 font-bold">−4x<sup>2</sup>y<sup>3</sup></span> степінь дорівнює <strong>2 + 3 = 5</strong>).
+          </p>
+        </div>
+
+        <!-- Блок 2 -->
+        <div class="bg-rose-950/50 border border-rose-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-rose-300 text-base mb-1.5">2. Множення одночленів та піднесення до степеня</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>При множенні степенів з однаковою основою показники <strong>додаються</strong>:
+              <span class="math-expr text-amber-300 font-bold">a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></span>
+              (напр. <span class="math-expr">x<sup>2</sup> · x<sup>3</sup> = x<sup>5</sup></span>).
+            </li>
+            <li>При піднесенні степеня до степеня показники <strong>перемножаються</strong>:
+              <span class="math-expr text-amber-300 font-bold">(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></span>
+              (напр. <span class="math-expr">(−2a<sup>3</sup>)<sup>2</sup> = 4a<sup>6</sup></span>).
+            </li>
+            <li>Не забувай про знаки: мінус у парному степені дає <strong>+</strong>, у непарному — <strong>−</strong>!</li>
+          </ul>
+        </div>
+
+        <!-- Блок 3 -->
+        <div class="bg-emerald-950/50 border border-emerald-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-emerald-300 text-base mb-1.5">3. Многочлен і подібні доданки</h4>
+          <p>
+            <strong>Многочлен</strong> — це сума одночленів. <strong>Подібні доданки</strong> мають однакову буквену частину (порядок множників не важливий!).
+            Наприклад, <span class="math-expr text-amber-300 font-bold">4x<sup>2</sup>y</span> та <span class="math-expr text-amber-300 font-bold">−2yx<sup>2</sup></span> — подібні, а <span class="math-expr text-rose-300">4xy<sup>2</sup></span> — ні!
+          </p>
+          <p class="mt-2">
+            Щоб <strong>звести подібні доданки</strong>, додай їхні коефіцієнти, а буквену частину залиш без змін:
+            <span class="math-expr text-amber-300 font-bold">3x<sup>2</sup> − 7x<sup>2</sup> = −4x<sup>2</sup></span>.
+          </p>
+        </div>
+
+        <!-- Блок 4 -->
+        <div class="bg-purple-950/50 border border-purple-400/30 rounded-2xl p-4">
+          <h4 class="font-display font-extrabold text-purple-300 text-base mb-1.5">4. Розкриття дужок та множення многочленів</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Якщо перед дужками стоїть <strong>мінус</strong>, усі знаки всередині змінюються на протилежні:
+              <span class="math-expr text-amber-300 font-bold">−(2a − 3) = −2a + 3</span>.
+            </li>
+            <li>Множення одночлена на многочлен:
+              <span class="math-expr text-amber-300 font-bold">a(b + c) = ab + ac</span>.
+            </li>
+            <li>Множення многочлена на многочлен (кожен на кожен):
+              <span class="math-expr text-amber-300 font-bold">(a + b)(c + d) = ac + ad + bc + bd</span>.
+            </li>
+            <li><strong>Степінь многочлена</strong> стандартного вигляду — це найбільший зі степенів його членів.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-900/80 border-t border-sky-400/25 text-right">
+        <button onclick="App.closeTheory()" class="btn-festive btn-gold rounded-xl px-6 py-2 font-display font-extrabold text-sm">
+          Зрозуміло, до гри! ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО: ПІДСУМОК МІНІГРИ / НОВОРІЧНИЙ ДИПЛОМ      -->
+  <!-- ========================================================= -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="frost-panel rounded-3xl max-w-md w-full p-6 text-center border-2 border-amber-400/60 animate-pop">
+      <div id="resEmoji" class="text-6xl mb-3 animate-float">🏆</div>
+      <h3 id="resTitle" class="font-display font-black text-2xl text-amber-300 mb-1">Чудова робота!</h3>
+      <div id="resStars" class="text-3xl tracking-widest my-2">⭐⭐⭐</div>
+      <p id="resMessage" class="text-sm text-sky-100 mb-5"></p>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="resReplayBtn" class="btn-festive btn-blue rounded-2xl px-5 py-2.5 font-display font-extrabold text-sm">
+          🔄 Зіграти ще
+        </button>
+        <button onclick="App.closeResultAndHub()" class="btn-festive btn-gold rounded-2xl px-5 py-2.5 font-display font-extrabold text-sm">
+          🎄 До Ялинки
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ОСНОВНА ЛОГІКА ГРИ (JAVASCRIPT)                           -->
+  <!-- ========================================================= -->
+  <script>
+    /* ===========================================================
+       1. СИНТЕЗАТОР СВЯТКОВИХ ЗВУКІВ (TONE.JS)
+       =========================================================== */
+    const SoundEngine = {
+      enabled: true,
+      ready: false,
+      synth: null,
+
+      init() {
+        if (this.ready) return;
+        try {
+          if (typeof Tone !== 'undefined') {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.015, decay: 0.25, sustain: 0.15, release: 0.6 }
+            }).toDestination();
+            this.synth.volume.value = -8;
+            this.ready = true;
+          }
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      },
+
+      async ensureStarted() {
+        try {
+          this.init();
+          if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+        } catch (err) {
+          // Ігноруємо помилки політики автозапуску
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('soundToggleBtn');
+        btn.textContent = this.enabled ? '🔊' : '🔇';
+        if (this.enabled) {
+          this.playClick();
+        }
+      },
+
+      playClick() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (this.synth) this.synth.triggerAttackRelease('E6', '32n');
+        } catch (e) {}
+      },
+
+      playSuccess() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('C5', '16n', now);
+          this.synth.triggerAttackRelease('E5', '16n', now + 0.08);
+          this.synth.triggerAttackRelease('G5', '16n', now + 0.16);
+          this.synth.triggerAttackRelease('C6', '8n', now + 0.24);
+        } catch (e) {}
+      },
+
+      playError() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('G3', '16n', now);
+          this.synth.triggerAttackRelease('Eb3', '8n', now + 0.1);
+        } catch (e) {}
+      },
+
+      playWinMelody() {
+        if (!this.enabled) return;
+        this.ensureStarted();
+        try {
+          if (!this.synth) return;
+          // Короткий мотив "Jingle Bells"
+          const notes = [
+            ['E5', 0], ['E5', 0.16], ['E5', 0.32],
+            ['E5', 0.6], ['E5', 0.76], ['E5', 0.92],
+            ['E5', 1.2], ['G5', 1.36], ['C5', 1.52], ['D5', 1.68], ['E5', 1.84]
+          ];
+          const now = Tone.now();
+          notes.forEach(([note, offset]) => {
+            this.synth.triggerAttackRelease(note, '8n', now + offset);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /* ===========================================================
+       2. ФОНОВИЙ CANVAS: СНІГОПАД ТА СВЯТКОВІ ФЕЄРВЕРКИ
+       =========================================================== */
+    const SnowBackground = {
+      canvas: null,
+      ctx: null,
+      flakes: [],
+      fireworks: [],
+      particles: [],
+      celebrating: false,
+
+      init() {
+        this.canvas = document.getElementById('bgCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        // Створюємо 95 м'яких сніжинок
+        this.flakes = [];
+        for (let i = 0; i < 95; i++) {
+          this.flakes.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            r: Math.random() * 2.8 + 1,
+            speedY: Math.random() * 1.1 + 0.4,
+            speedX: Math.random() * 0.6 - 0.3,
+            opacity: Math.random() * 0.65 + 0.25
+          });
+        }
+        this.loop();
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      launchFireworks(burstCount = 5) {
+        const colors = ['#fde047', '#fb7185', '#38bdf8', '#34d399', '#c084fc'];
+        for (let b = 0; b < burstCount; b++) {
+          setTimeout(() => {
+            const cx = Math.random() * (this.canvas.width * 0.7) + this.canvas.width * 0.15;
+            const cy = Math.random() * (this.canvas.height * 0.45) + 60;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 36; i++) {
+              const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+              const speed = Math.random() * 4.5 + 1.5;
+              this.particles.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                decay: Math.random() * 0.018 + 0.012,
+                color,
+                size: Math.random() * 3 + 2
+              });
+            }
+          }, b * 360);
+        }
+      },
+
+      loop() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Малюємо сніжинки
+        for (const f of this.flakes) {
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.y * 0.01) * 0.3;
+          if (f.y > h + 5) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(241, 245, 249, ${f.opacity})`;
+          ctx.fill();
+        }
+
+        // Малюємо частинки феєрверків
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05; // легка гравітація
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /* ===========================================================
+       3. ГОЛОВНИЙ КОНТРОЛЕР ПРОГРЕСУ ТА ІНТЕРФЕЙСУ (APP)
+       =========================================================== */
+    const App = {
+      state: {
+        score: 0,
+        stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+        currentGame: 0
+      },
+
+      // Координати 15 іграшок на SVG-ялинці
+      ornamentSlots: [
+        { x: 130, y: 84, color: '#fb7185', type: 'ball' },
+        { x: 108, y: 118, color: '#38bdf8', type: 'ball' },
+        { x: 152, y: 120, color: '#fde047', type: 'star' },
+        { x: 96,  y: 162, color: '#c084fc', type: 'ball' },
+        { x: 134, y: 158, color: '#fb7185', type: 'gift' },
+        { x: 166, y: 166, color: '#34d399', type: 'ball' },
+        { x: 80,  y: 208, color: '#fde047', type: 'ball' },
+        { x: 116, y: 204, color: '#38bdf8', type: 'star' },
+        { x: 150, y: 210, color: '#fb7185', type: 'ball' },
+        { x: 184, y: 214, color: '#c084fc', type: 'ball' },
+        { x: 96,  y: 238, color: '#34d399', type: 'gift' },
+        { x: 164, y: 238, color: '#fde047', type: 'star' },
+        { x: 130, y: 126, color: '#34d399', type: 'ball' },
+        { x: 130, y: 234, color: '#38bdf8', type: 'ball' },
+        { x: 64,  y: 236, color: '#fb7185', type: 'star' }
+      ],
+
+      init() {
+        this.updateUI();
+        this.showHub();
+      },
+
+      getTotalStars() {
+        return this.state.stars[1] + this.state.stars[2] + this.state.stars[3] + this.state.stars[4] + this.state.stars[5];
+      },
+
+      addScore(points) {
+        this.state.score += points;
+        this.updateUI();
+      },
+
+      awardStars(gameNum, earnedStars, message) {
+        if (earnedStars > this.state.stars[gameNum]) {
+          this.state.stars[gameNum] = earnedStars;
+        }
+        this.updateUI();
+        SoundEngine.playWinMelody();
+        SnowBackground.launchFireworks(3);
+
+        // Відкриваємо красиве модальне вікно результату
+        const modal = document.getElementById('resultModal');
+        document.getElementById('resEmoji').textContent = earnedStars === 3 ? '🏆' : earnedStars === 2 ? '🎉' : '🎄';
+        document.getElementById('resTitle').textContent = earnedStars === 3 ? 'Блискуче! Максимум зірок!' : 'Місію виконано!';
+        document.getElementById('resStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+        document.getElementById('resMessage').innerHTML = message;
+
+        const replayBtn = document.getElementById('resReplayBtn');
+        replayBtn.onclick = () => {
+          modal.classList.add('hidden');
+          this.startGame(gameNum);
+        };
+        modal.classList.remove('hidden');
+      },
+
+      closeResultAndHub() {
+        document.getElementById('resultModal').classList.add('hidden');
+        this.showHub();
+      },
+
+      updateUI() {
+        const totalStars = this.getTotalStars();
+        document.getElementById('headerStars').textContent = `${totalStars} / 15`;
+        document.getElementById('headerScore').textContent = this.state.score;
+
+        // Оновлюємо зірочки на картках мініігор
+        for (let i = 1; i <= 5; i++) {
+          const s = this.state.stars[i];
+          const el = document.getElementById(`stars-game${i}`);
+          if (el) el.textContent = '⭐'.repeat(s) + '☆'.repeat(3 - s);
+        }
+
+        // Оновлюємо прогрес ялинки
+        const percent = Math.round((totalStars / 15) * 100);
+        document.getElementById('treeProgressText').textContent = `${percent}% (${totalStars} прикрас)`;
+        document.getElementById('treeProgressBar').style.width = `${percent}%`;
+
+        // Оновлюємо SVG-прикраси на ялинці
+        this.renderTreeOrnaments(totalStars);
+
+        // Кнопка запалювання ялинки
+        const celebText = document.getElementById('celebrateBtnText');
+        if (totalStars >= 4) {
+          celebText.textContent = '🎆 Запалити Ялинку та отримати Диплом!';
+        } else {
+          celebText.textContent = `Запалити Ялинку! (потрібно ще ${4 - totalStars} ⭐)`;
+        }
+      },
+
+      renderTreeOrnaments(count) {
+        const layer = document.getElementById('treeOrnamentsLayer');
+        const garland = document.getElementById('treeGarland');
+        const topStar = document.getElementById('treeTopStar');
+        const starHalo = document.getElementById('treeStarHalo');
+
+        layer.innerHTML = '';
+        garland.setAttribute('opacity', count >= 2 ? '0.95' : '0.2');
+
+        if (count >= 4) {
+          topStar.setAttribute('fill', '#fde047');
+          topStar.setAttribute('stroke', '#f59e0b');
+          starHalo.setAttribute('opacity', '0.95');
+        } else {
+          topStar.setAttribute('fill', '#64748b');
+          topStar.setAttribute('stroke', '#cbd5e1');
+          starHalo.setAttribute('opacity', '0');
+        }
+
+        for (let i = 0; i < Math.min(count, this.ornamentSlots.length); i++) {
+          const slot = this.ornamentSlots[i];
+          const ns = 'http://www.w3.org/2000/svg';
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('cx', slot.x);
+          circle.setAttribute('cy', slot.y);
+          circle.setAttribute('r', '8.5');
+          circle.setAttribute('fill', slot.color);
+          circle.setAttribute('stroke', '#ffffff');
+          circle.setAttribute('stroke-width', '1.8');
+          layer.appendChild(circle);
+
+          // Блік на кульці
+          const shine = document.createElementNS(ns, 'circle');
+          shine.setAttribute('cx', slot.x - 2.5);
+          shine.setAttribute('cy', slot.y - 2.5);
+          shine.setAttribute('r', '2.3');
+          shine.setAttribute('fill', '#ffffff');
+          shine.setAttribute('opacity', '0.85');
+          layer.appendChild(shine);
+        }
+      },
+
+      showHub() {
+        Game1.stop();
+        Game5.stop();
+        this.state.currentGame = 0;
+        ['hubView', 'game1View', 'game2View', 'game3View', 'game4View', 'game5View'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(id).classList.remove('flex');
+        });
+        document.getElementById('hubView').classList.remove('hidden');
+        this.updateUI();
+      },
+
+      startGame(num) {
+        SoundEngine.playClick();
+        Game1.stop();
+        Game5.stop();
+        this.state.currentGame = num;
+
+        ['hubView', 'game1View', 'game2View', 'game3View', 'game4View', 'game5View'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(id).classList.remove('flex');
+        });
+
+        const view = document.getElementById(`game${num}View`);
+        view.classList.remove('hidden');
+        view.classList.add('flex');
+
+        if (num === 1) Game1.init();
+        if (num === 2) Game2.init();
+        if (num === 3) Game3.init();
+        if (num === 4) Game4.init();
+        if (num === 5) Game5.init();
+      },
+
+      openTheory() {
+        SoundEngine.playClick();
+        document.getElementById('theoryModal').classList.remove('hidden');
+      },
+
+      closeTheory() {
+        SoundEngine.playClick();
+        document.getElementById('theoryModal').classList.add('hidden');
+      },
+
+      openDiploma() {
+        const total = this.getTotalStars();
+        if (total < 4) {
+          SoundEngine.playError();
+          this.showToast(`Збери хоча б 4 ⭐ у мінііграх, щоб запалити Ялинку! Зараз у тебе ${total} ⭐.`, 'warn');
+          return;
+        }
+        SoundEngine.playWinMelody();
+        SnowBackground.launchFireworks(7);
+
+        let rank = 'Сніговий Помічник ⛄';
+        if (total >= 13) rank = 'Гранд-Магістр Новорічної Алгебри 👑';
+        else if (total >= 9) rank = 'Чарівник Многочленів 🧙‍♂️';
+        else if (total >= 6) rank = 'Майстер Одночленів ✨';
+
+        const modal = document.getElementById('resultModal');
+        document.getElementById('resEmoji').textContent = '🎄🎆';
+        document.getElementById('resTitle').textContent = 'Ялинка засяяла!';
+        document.getElementById('resStars').textContent = `⭐ ${total} / 15 • ❄️ ${this.state.score} балів`;
+        document.getElementById('resMessage').innerHTML = `
+          Вітаємо з Новим Роком! Твоє почесне звання:<br/>
+          <strong class="text-amber-300 text-base block mt-1">${rank}</strong>
+          <span class="block mt-2 text-xs text-sky-200">Ти чудово опанував одночлени, степені, подібні доданки та дії з многочленами!</span>
+        `;
+        const replayBtn = document.getElementById('resReplayBtn');
+        replayBtn.textContent = '🎆 Ще феєрверк!';
+        replayBtn.onclick = () => {
+          SoundEngine.playSuccess();
+          SnowBackground.launchFireworks(5);
+        };
+        modal.classList.remove('hidden');
+      },
+
+      showToast(text, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const div = document.createElement('div');
+        const colors = {
+          info: 'bg-sky-900/95 border-sky-400 text-sky-50',
+          success: 'bg-emerald-900/95 border-emerald-400 text-emerald-50',
+          warn: 'bg-amber-900/95 border-amber-400 text-amber-50',
+          error: 'bg-rose-900/95 border-rose-400 text-rose-50'
+        };
+        div.className = `${colors[type] || colors.info} border rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-xl animate-pop`;
+        div.textContent = text;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => div.remove(), 300);
+        }, 2800);
+      }
+    };
+
+    // Допоміжна функція перемішування масиву (Фішер-Йетс)
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ===========================================================
+       4. МІНІГРА 1: СНІГОВИЙ ЛОВЕЦЬ (CANVAS АРКАДА)
+       =========================================================== */
+    const Game1 = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      lastTime: 0,
+      running: false,
+      mode: 'monomial', // 'monomial' або 'like'
+      width: 600,
+      height: 400,
+      sleigh: { x: 250, w: 112, h: 40, speed: 390 }, // швидкість у пікселях/сек
+      keys: { left: false, right: false },
+      items: [],
+      popups: [],
+      spawnTimer: 0,
+      caught: 0,
+      goal: 8,
+      lives: 3,
+      currentLikeSet: null,
+      listenersAttached: false,
+
+      monomialGood: ['5x²', '−3ab', '7', 'x³y', '−0.5m⁴', '2a²bc', '−y', '4k⁵', '½p²q', '−9x', 'a²b³', '8m'],
+      monomialBad:  ['x + 2', '3a − b', '5 / x', '2x² + 1', 'a − 4', '(x+y)²', '7 / ab', 'm + n', '3x − 2y', '1 / y²'],
+
+      likeSets: [
+        {
+          target: '4x²y',
+          good: ['−2x²y', '7yx²', 'x²y', '0.5x²y', '−9x²y', '3yx²', '−x²y', '6x²y'],
+          bad:  ['4xy²', '4x²', '−2xy', '5x³y', '4x²y²', '7y²x', '2x + y', '3y²']
+        },
+        {
+          target: '−5a³b',
+          good: ['2a³b', '−ba³', '8a³b', '0.4ba³', '−a³b', '6a³b', '3ba³', '−7a³b'],
+          bad:  ['−5ab³', '3a²b', '−5a³', '2a³b²', '4ab', '−5a²b²', 'a³ + b', '9b³a']
+        },
+        {
+          target: '6mn²',
+          good: ['−3mn²', 'n²m', '4n²m', '−0.5mn²', '9mn²', '2n²m', '−mn²', '7mn²'],
+          bad:  ['6m²n', '6mn', '−3n²', '4m²n²', '6mn³', '2m³n', 'm + n²', '5m²']
+        }
+      ],
+
+      init() {
+        this.canvas = document.getElementById('catcherCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+
+        if (!this.listenersAttached) {
+          this.attachListeners();
+          this.listenersAttached = true;
+        }
+        this.setMode(this.mode);
+      },
+
+      resize() {
+        const container = document.getElementById('catcherContainer');
+        if (!container || !this.canvas) return;
+        const rect = container.getBoundingClientRect();
+        this.width = Math.max(300, Math.floor(rect.width));
+        this.height = Math.max(320, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.sleigh.w = Math.min(120, Math.max(92, this.width * 0.18));
+        this.sleigh.x = Math.min(this.sleigh.x, this.width - this.sleigh.w);
+        this.drawStaticScene();
+      },
+
+      attachListeners() {
+        window.addEventListener('resize', () => {
+          if (App.state.currentGame === 1) this.resize();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (App.state.currentGame !== 1) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
+        });
+
+        // Пряме керування мишкою або пальцем по canvas
+        const movePointer = (clientX) => {
+          if (!this.running) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          this.sleigh.x = Math.max(4, Math.min(this.width - this.sleigh.w - 4, relX - this.sleigh.w / 2));
+        };
+
+        this.canvas.addEventListener('mousemove', (e) => movePointer(e.clientX));
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length) movePointer(e.touches[0].clientX);
+        }, { passive: true });
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length) movePointer(e.touches[0].clientX);
+        }, { passive: true });
+
+        // Сенсорні кнопки вліво/вправо
+        const bindHold = (id, dir) => {
+          const btn = document.getElementById(id);
+          const on = () => { this.keys[dir] = true; };
+          const off = () => { this.keys[dir] = false; };
+          btn.addEventListener('mousedown', on);
+          btn.addEventListener('mouseup', off);
+          btn.addEventListener('mouseleave', off);
+          btn.addEventListener('touchstart', (e) => { e.preventDefault(); on(); });
+          btn.addEventListener('touchend', off);
+          btn.addEventListener('touchcancel', off);
+        };
+        bindHold('g1LeftBtn', 'left');
+        bindHold('g1RightBtn', 'right');
+      },
+
+      setMode(newMode) {
+        this.stop();
+        this.mode = newMode;
+
+        const btn1 = document.getElementById('g1Mode1Btn');
+        const btn2 = document.getElementById('g1Mode2Btn');
+        const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-300';
+        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-sky-200 border-slate-600';
+
+        btn1.className = newMode === 'monomial' ? activeCls : idleCls;
+        btn2.className = newMode === 'like' ? activeCls : idleCls;
+
+        if (newMode === 'monomial') {
+          document.getElementById('g1TargetText').textContent = 'Лови ОДНОЧЛЕНИ';
+          document.getElementById('g1OverlayTitle').textContent = 'Режим 1: Спіймай Одночлени!';
+          document.getElementById('g1OverlayDesc').innerHTML =
+            'Лови сніжки з <strong>одночленами</strong> (наприклад <span class="text-amber-300 font-bold">5x²</span>, <span class="text-amber-300 font-bold">−3ab</span>, <span class="text-amber-300 font-bold">7</span>). Уникай сум, різниць та ділення на змінну!';
+        } else {
+          this.currentLikeSet = this.likeSets[Math.floor(Math.random() * this.likeSets.length)];
+          document.getElementById('g1TargetText').textContent = `Подібні до ${this.currentLikeSet.target}`;
+          document.getElementById('g1OverlayTitle').textContent = `Режим 2: Подібні до ${this.currentLikeSet.target}`;
+          document.getElementById('g1OverlayDesc').innerHTML =
+            `Лови лише ті сніжки, які <strong>подібні</strong> до <span class="text-amber-300 font-bold">${this.currentLikeSet.target}</span> (така сама буквена частина і степені, навіть якщо букви переставлені!).`;
+        }
+
+        document.getElementById('g1OverlayEmoji').textContent = '🛷';
+        document.getElementById('g1StartBtn').textContent = 'Поїхали! ❄️';
+        document.getElementById('g1Overlay').classList.remove('hidden');
+        this.updateHUD();
+        this.drawStaticScene();
+      },
+
+      startRun() {
+        SoundEngine.playClick();
+        if (this.mode === 'like') {
+          this.currentLikeSet = this.likeSets[Math.floor(Math.random() * this.likeSets.length)];
+          document.getElementById('g1TargetText').textContent = `Подібні до ${this.currentLikeSet.target}`;
+        }
+        this.stop();
+        this.running = true;
+        this.items = [];
+        this.popups = [];
+        this.caught = 0;
+        this.lives = 3;
+        this.spawnTimer = 0.45; // перша сніжка через 0.45 сек
+        this.lastTime = performance.now();
+        this.sleigh.x = (this.width - this.sleigh.w) / 2;
+        document.getElementById('g1Overlay').classList.add('hidden');
+        this.updateHUD();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      stop() {
+        this.running = false;
+        if (this.animId) {
+          cancelAnimationFrame(this.animId);
+          this.animId = null;
+        }
+      },
+
+      updateHUD() {
+        document.getElementById('g1ProgressText').textContent = `${this.caught} / ${this.goal}`;
+        document.getElementById('g1LivesText').textContent = '❤️'.repeat(Math.max(0, this.lives)) + '🖤'.repeat(Math.max(0, 3 - this.lives));
+      },
+
+      spawnItem() {
+        const isGood = Math.random() < 0.56;
+        let text = '';
+        if (this.mode === 'monomial') {
+          const pool = isGood ? this.monomialGood : this.monomialBad;
+          text = pool[Math.floor(Math.random() * pool.length)];
+        } else {
+          const pool = isGood ? this.currentLikeSet.good : this.currentLikeSet.bad;
+          text = pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        const r = 35;
+        const x = Math.random() * (this.width - r * 2 - 20) + r + 10;
+        // Комфортна швидкість падіння у пікселях/сек — легко встигнути прочитати вираз!
+        this.items.push({
+          x,
+          y: -r,
+          r,
+          text,
+          isGood,
+          vy: 56 + Math.random() * 24 + this.caught * 3.5,
+          wobble: Math.random() * Math.PI * 2
+        });
+      },
+
+      addPopup(x, y, text, color) {
+        this.popups.push({ x, y, text, color, life: 1 });
+      },
+
+      loop(timestamp) {
+        if (!this.running) return;
+
+        // Дельта-час у секундах (забезпечує однакову плавну швидкість на 60Hz, 120Hz і 144Hz!)
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+        this.lastTime = timestamp;
+
+        // Рух саней
+        if (this.keys.left) this.sleigh.x -= this.sleigh.speed * dt;
+        if (this.keys.right) this.sleigh.x += this.sleigh.speed * dt;
+        this.sleigh.x = Math.max(4, Math.min(this.width - this.sleigh.w - 4, this.sleigh.x));
+
+        // Поява нових сніжок із приємним інтервалом
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+          this.spawnItem();
+          this.spawnTimer = Math.max(1.35, 1.95 - this.caught * 0.06);
+        }
+
+        const sleighY = this.height - 56;
+
+        // Оновлення сніжок і перевірка зіткнень
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          it.y += it.vy * dt;
+          it.wobble += 2.2 * dt;
+          const drawX = it.x + Math.sin(it.wobble) * 5;
+
+          // Перевірка потрапляння в сани
+          const hitY = it.y + it.r * 0.7 >= sleighY && it.y - it.r * 0.5 <= sleighY + this.sleigh.h;
+          const hitX = drawX + it.r * 0.6 >= this.sleigh.x && drawX - it.r * 0.6 <= this.sleigh.x + this.sleigh.w;
+
+          if (hitY && hitX) {
+            if (it.isGood) {
+              this.caught++;
+              App.addScore(15);
+              SoundEngine.playSuccess();
+              this.addPopup(drawX, sleighY - 12, '+15 ✨', '#34d399');
+            } else {
+              this.lives--;
+              SoundEngine.playError();
+              const reason = this.mode === 'monomial' ? 'Не одночлен!' : 'Не подібний!';
+              this.addPopup(drawX, sleighY - 12, reason, '#fb7185');
+            }
+            this.items.splice(i, 1);
+            this.updateHUD();
+
+            // Перевірка завершення
+            if (this.caught >= this.goal) {
+              this.finishWin();
+              return;
+            }
+            if (this.lives <= 0) {
+              this.finishLose();
+              return;
+            }
+            continue;
+          }
+
+          if (it.y - it.r > this.height) {
+            this.items.splice(i, 1);
+          }
+        }
+
+        // Оновлення спливаючих написів
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 55 * dt;
+          this.popups[i].life -= 1.15 * dt;
+          if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+        }
+
+        this.draw();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      drawStaticScene() {
+        if (!this.ctx) return;
+        this.draw();
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Зірочки на небі
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        for (let s = 0; s < 16; s++) {
+          const sx = ((s * 97) % w);
+          const sy = ((s * 53) % (h * 0.55));
+          ctx.beginPath();
+          ctx.arc(sx, sy, (s % 2) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Далекі ялинки на горизонті
+        ctx.fillStyle = '#064e3b';
+        for (let tx = 20; tx < w; tx += 75) {
+          ctx.beginPath();
+          ctx.moveTo(tx, h - 68);
+          ctx.lineTo(tx - 18, h - 24);
+          ctx.lineTo(tx + 18, h - 24);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Снігова земля
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, h - 26, w, 26);
+
+        // Падаючі сніжки-кулі з виразами
+        for (const it of this.items) {
+          const x = it.x + Math.sin(it.wobble) * 5;
+          const y = it.y;
+
+          // Світіння
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, it.r, 0, Math.PI * 2);
+          const grad = ctx.createRadialGradient(x - 10, y - 10, 4, x, y, it.r);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.75, '#dbeafe');
+          grad.addColorStop(1, '#93c5fd');
+          ctx.fillStyle = grad;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#60a5fa';
+          ctx.stroke();
+          ctx.restore();
+
+          // Текст виразу
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 15px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.text, x, y + 1);
+        }
+
+        // Малюємо святкові сани
+        const sx = this.sleigh.x;
+        const sy = h - 56;
+        const sw = this.sleigh.w;
+        const sh = this.sleigh.h;
+
+        // Полози
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, sy + sh - 2);
+        ctx.lineTo(sx + sw + 6, sy + sh - 2);
+        ctx.stroke();
+
+        // Корпус саней
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(sx, sy + 4, sw, sh - 10, [6, 6, 14, 14]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Напис цілі на санях
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 13px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = this.mode === 'monomial' ? 'ОДНОЧЛЕН' : this.currentLikeSet.target;
+        ctx.fillText(label, sx + sw / 2, sy + 19);
+
+        // Спливаючі підписи (+15 / помилка)
+        for (const p of this.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.font = '800 16px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      },
+
+      finishWin() {
+        this.stop();
+        const stars = this.lives === 3 ? 3 : this.lives === 2 ? 2 : 1;
+        const modeName = this.mode === 'monomial'
+          ? 'відрізняти одночлени від інших виразів'
+          : `знаходити подібні одночлени до ${this.currentLikeSet.target}`;
+        App.awardStars(1, stars, `Ти вправно керував санями і навчився <strong>${modeName}</strong>! Спробуй також інший режим цієї гри.`);
+      },
+
+      finishLose() {
+        this.stop();
+        document.getElementById('g1OverlayEmoji').textContent = '⛄';
+        document.getElementById('g1OverlayTitle').textContent = 'Сани потрапили в замет!';
+        document.getElementById('g1OverlayDesc').innerHTML =
+          'Нічого страшного! Зазирни у <strong>«📖 Шпаргалку»</strong>, згадай правило та спробуй ще раз — у тебе точно вийде!';
+        document.getElementById('g1StartBtn').textContent = 'Спробувати знову 🔄';
+        document.getElementById('g1Overlay').classList.remove('hidden');
+      }
+    };
+
+    /* ===========================================================
+       5. МІНІГРА 2: ФАБРИКА ГІРЛЯНД (ЗВЕДЕННЯ ПОДІБНИХ ДОДАНКІВ)
+       =========================================================== */
+    const Game2 = {
+      levelIdx: 0,
+      mistakes: 0,
+      terms: [],
+      selectedIds: [],
+      pendingPair: null,
+      bulbColors: [
+        'from-rose-500 to-rose-700 border-rose-300',
+        'from-sky-500 to-blue-700 border-sky-300',
+        'from-emerald-500 to-green-700 border-emerald-300',
+        'from-amber-400 to-orange-600 border-amber-200',
+        'from-purple-500 to-indigo-700 border-purple-300'
+      ],
+
+      // Набір 6 святкових гірлянд (від простих до просунутих)
+      levels: [
+        [
+          { coeff: 3, varKey: 'x', varHtml: 'x' },
+          { coeff: 5, varKey: '', varHtml: '' },
+          { coeff: 4, varKey: 'x', varHtml: 'x' },
+          { coeff: -2, varKey: '', varHtml: '' }
+        ],
+        [
+          { coeff: 2, varKey: 'a2', varHtml: 'a<sup>2</sup>' },
+          { coeff: -3, varKey: 'a', varHtml: 'a' },
+          { coeff: 5, varKey: 'a2', varHtml: 'a<sup>2</sup>' },
+          { coeff: 7, varKey: 'a', varHtml: 'a' }
+        ],
+        [
+          { coeff: 6, varKey: 'x2', varHtml: 'x<sup>2</sup>' },
+          { coeff: -4, varKey: 'x', varHtml: 'x' },
+          { coeff: -6, varKey: 'x2', varHtml: 'x<sup>2</sup>' },
+          { coeff: 9, varKey: 'x', varHtml: 'x' },
+          { coeff: 3, varKey: '', varHtml: '' }
+        ],
+        [
+          { coeff: 4, varKey: 'xy', varHtml: 'xy' },
+          { coeff: -2, varKey: 'x2', varHtml: 'x<sup>2</sup>' },
+          { coeff: 3, varKey: 'y2', varHtml: 'y<sup>2</sup>' },
+          { coeff: -7, varKey: 'xy', varHtml: 'xy' },
+          { coeff: 5, varKey: 'x2', varHtml: 'x<sup>2</sup>' }
+        ],
+        [
+          { coeff: 5, varKey: 'm3', varHtml: 'm<sup>3</sup>' },
+          { coeff: -2, varKey: 'm2', varHtml: 'm<sup>2</sup>' },
+          { coeff: 1, varKey: 'm', varHtml: 'm' },
+          { coeff: -8, varKey: 'm3', varHtml: 'm<sup>3</sup>' },
+          { coeff: 2, varKey: 'm2', varHtml: 'm<sup>2</sup>' },
+          { coeff: 4, varKey: 'm', varHtml: 'm' }
+        ],
+        [
+          { coeff: 3, varKey: 'a2b', varHtml: 'a<sup>2</sup>b' },
+          { coeff: -4, varKey: 'ab2', varHtml: 'ab<sup>2</sup>' },
+          { coeff: 5, varKey: 'a2b', varHtml: 'a<sup>2</sup>b' },
+          { coeff: -1, varKey: 'ab2', varHtml: 'ab<sup>2</sup>' },
+          { coeff: -2, varKey: '', varHtml: '' }
+        ]
+      ],
+
+      init() {
+        this.levelIdx = 0;
+        this.mistakes = 0;
+        this.loadLevel();
+      },
+
+      // Форматування одного члена для показу на лампочці
+      formatTerm(coeff, varHtml, forceSign = true) {
+        if (coeff === 0) return '0';
+        const sign = coeff < 0 ? '−' : (forceSign ? '+' : '');
+        const abs = Math.abs(coeff);
+        if (!varHtml) return `${sign}${abs}`;
+        if (abs === 1) return `${sign}${varHtml}`;
+        return `${sign}${abs}${varHtml}`;
+      },
+
+      // Форматування всього многочлена
+      formatPoly(terms) {
+        if (!terms.length) return '0';
+        return terms.map((t, idx) => {
+          const isFirst = idx === 0;
+          if (isFirst) return this.formatTerm(t.coeff, t.varHtml, false);
+          const sign = t.coeff < 0 ? ' − ' : ' + ';
+          const abs = Math.abs(t.coeff);
+          const body = !t.varHtml ? `${abs}` : (abs === 1 ? t.varHtml : `${abs}${t.varHtml}`);
+          return sign + body;
+        }).join('');
+      },
+
+      loadLevel() {
+        this.selectedIds = [];
+        this.pendingPair = null;
+        this.terms = this.levels[this.levelIdx].map((t, idx) => ({
+          id: idx + 1,
+          coeff: t.coeff,
+          varKey: t.varKey,
+          varHtml: t.varHtml,
+          colorCls: this.bulbColors[idx % this.bulbColors.length]
+        }));
+
+        document.getElementById('g2LevelBadge').textContent = `Гірлянда ${this.levelIdx + 1} / ${this.levels.length}`;
+        document.getElementById('g2MistakesBadge').textContent = `Помилки: ${this.mistakes}`;
+        document.getElementById('g2MergeBox').classList.add('hidden');
+        document.getElementById('g2NextArea').classList.add('hidden');
+        document.getElementById('g2StatusBox').innerHTML =
+          '👆 Натисни на дві лампочки з однаковою буквеною частиною, щоб звести подібні доданки.';
+        this.renderBulbs();
+      },
+
+      renderBulbs() {
+        const container = document.getElementById('g2BulbsContainer');
+        document.getElementById('g2PolyPreview').innerHTML = this.formatPoly(this.terms);
+        container.innerHTML = '';
+
+        this.terms.forEach((t, index) => {
+          const btn = document.createElement('button');
+          const isSelected = this.selectedIds.includes(t.id);
+          btn.className = `garland-bulb math-expr bg-gradient-to-b ${t.colorCls} border-2 rounded-full w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center font-extrabold text-base sm:text-lg text-white shadow-lg cursor-pointer ${isSelected ? 'selected' : ''}`;
+          btn.innerHTML = this.formatTerm(t.coeff, t.varHtml, index !== 0);
+          btn.onclick = () => this.onBulbClick(t.id, btn);
+          container.appendChild(btn);
+        });
+      },
+
+      onBulbClick(id, btnEl) {
+        if (this.pendingPair) return; // Спочатку заверши поточне злиття
+        SoundEngine.playClick();
+
+        if (this.selectedIds.includes(id)) {
+          this.selectedIds = this.selectedIds.filter(x => x !== id);
+          this.renderBulbs();
+          return;
+        }
+
+        this.selectedIds.push(id);
+        this.renderBulbs();
+
+        if (this.selectedIds.length === 2) {
+          const t1 = this.terms.find(t => t.id === this.selectedIds[0]);
+          const t2 = this.terms.find(t => t.id === this.selectedIds[1]);
+
+          if (t1.varKey === t2.varKey) {
+            // Знайдено пару подібних доданків!
+            this.openMergeChoice(t1, t2);
+          } else {
+            // Не подібні!
+            this.mistakes++;
+            document.getElementById('g2MistakesBadge').textContent = `Помилки: ${this.mistakes}`;
+            SoundEngine.playError();
+            document.getElementById('g2StatusBox').innerHTML =
+              `❌ <span class="text-rose-300 font-bold">Ці доданки не подібні!</span> У них різні буквені частини або степені змінних. Спробуй іншу пару!`;
+
+            // Анімація струсу і скидання вибору
+            document.querySelectorAll('.garland-bulb.selected').forEach(el => el.classList.add('animate-shake'));
+            setTimeout(() => {
+              this.selectedIds = [];
+              this.renderBulbs();
+            }, 450);
+          }
+        }
+      },
+
+      openMergeChoice(t1, t2) {
+        this.pendingPair = [t1, t2];
+        const sumCoeff = t1.coeff + t2.coeff;
+        const mergeBox = document.getElementById('g2MergeBox');
+        const eqEl = document.getElementById('g2MergeEquation');
+        const optEl = document.getElementById('g2MergeOptions');
+
+        const leftStr = this.formatTerm(t1.coeff, t1.varHtml, false);
+        const rightSign = t2.coeff < 0 ? ' − ' : ' + ';
+        const abs2 = Math.abs(t2.coeff);
+        const rightBody = !t2.varHtml ? `${abs2}` : (abs2 === 1 ? t2.varHtml : `${abs2}${t2.varHtml}`);
+        eqEl.innerHTML = `${leftStr}${rightSign}${rightBody} = ?`;
+
+        // Генеруємо 3 унікальні варіанти відповідей
+        const correctHtml = this.formatTerm(sumCoeff, t1.varHtml, false);
+        const distractors = new Set();
+
+        const candidates = [
+          t1.coeff - t2.coeff,
+          -(sumCoeff),
+          sumCoeff + 2,
+          sumCoeff - 2,
+          t1.coeff * t2.coeff,
+          sumCoeff + 1
+        ];
+        for (const c of candidates) {
+          const h = this.formatTerm(c, t1.varHtml, false);
+          if (h !== correctHtml && distractors.size < 2) {
+            distractors.add(h);
+          }
+        }
+
+        const allOptions = shuffle([
+          { html: correctHtml, isCorrect: true },
+          ...[...distractors].map(h => ({ html: h, isCorrect: false }))
+        ]);
+
+        optEl.innerHTML = '';
+        allOptions.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive btn-gold math-expr rounded-2xl px-6 py-2.5 text-lg font-extrabold min-w-[100px]';
+          btn.innerHTML = opt.html;
+          btn.onclick = () => this.resolveMerge(opt.isCorrect, sumCoeff, t1, t2);
+          optEl.appendChild(btn);
+        });
+
+        mergeBox.classList.remove('hidden');
+      },
+
+      resolveMerge(isCorrect, sumCoeff, t1, t2) {
+        if (!isCorrect) {
+          this.mistakes++;
+          document.getElementById('g2MistakesBadge').textContent = `Помилки: ${this.mistakes}`;
+          SoundEngine.playError();
+          App.showToast(`Уважніше додавай коефіцієнти: (${t1.coeff}) + (${t2.coeff})!`, 'error');
+          return;
+        }
+
+        SoundEngine.playSuccess();
+        App.addScore(20);
+
+        // Оновлюємо список лампочок
+        const newTerms = [];
+        let inserted = false;
+        for (const t of this.terms) {
+          if (t.id === t1.id) {
+            if (sumCoeff !== 0) {
+              newTerms.push({
+                ...t,
+                coeff: sumCoeff,
+                colorCls: 'from-amber-400 to-yellow-600 border-yellow-200'
+              });
+            }
+            inserted = true;
+          } else if (t.id === t2.id) {
+            continue;
+          } else {
+            newTerms.push(t);
+          }
+        }
+
+        this.terms = newTerms;
+        this.selectedIds = [];
+        this.pendingPair = null;
+        document.getElementById('g2MergeBox').classList.add('hidden');
+        this.renderBulbs();
+
+        if (sumCoeff === 0) {
+          document.getElementById('g2StatusBox').innerHTML =
+            '✨ <strong class="text-amber-300">Протилежні доданки взаємно знищились (сума = 0)!</strong>';
+        } else {
+          document.getElementById('g2StatusBox').innerHTML =
+            '✅ <strong class="text-emerald-300">Чудово! Лампочки злилися в одну!</strong> Шукай наступну пару подібних.';
+        }
+
+        // Перевіряємо, чи залишились ще подібні пари
+        if (!this.hasLikePairs()) {
+          document.getElementById('g2StatusBox').innerHTML =
+            `🌟 <strong class="text-amber-300">Гірлянда засяяла!</strong> Стандартний вигляд многочлена: <span class="math-expr text-white font-extrabold text-base ml-1">${this.formatPoly(this.terms)}</span>`;
+          document.getElementById('g2NextArea').classList.remove('hidden');
+          document.getElementById('g2NextBtn').textContent =
+            this.levelIdx === this.levels.length - 1 ? 'Завершити Фабрику! 🏆' : 'Наступна гірлянда ➡️';
+        }
+      },
+
+      hasLikePairs() {
+        const seen = new Set();
+        for (const t of this.terms) {
+          if (seen.has(t.varKey)) return true;
+          seen.add(t.varKey);
+        }
+        return false;
+      },
+
+      nextLevel() {
+        SoundEngine.playClick();
+        if (this.levelIdx < this.levels.length - 1) {
+          this.levelIdx++;
+          this.loadLevel();
+        } else {
+          const stars = this.mistakes <= 1 ? 3 : this.mistakes <= 4 ? 2 : 1;
+          App.awardStars(2, stars, `Ти полагодив усі 6 новорічних гірлянд! Помилок: <strong>${this.mistakes}</strong>. Зведення подібних доданків тепер для тебе легка справа!`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       6. МІНІГРА 3: КУЗНЯ ПОДАРУНКІВ (МНОЖЕННЯ ОДНОЧЛЕНІВ)
+       =========================================================== */
+    const Game3 = {
+      idx: 0,
+      mistakes: 0,
+      selected: { coeff: null, var1: null, var2: null },
+      solvedCurrent: false,
+      activeProblems: [],
+
+      problems: [
+        {
+          expr: '(2x<sup>2</sup>y) · (3x<sup>3</sup>y<sup>2</sup>)',
+          var1Name: 'Змінна x',
+          var2Name: 'Змінна y',
+          coeffOpts: ['5', '6', '−6', '8'],
+          var1Opts: ['x<sup>5</sup>', 'x<sup>6</sup>', 'x', 'x<sup>4</sup>'],
+          var2Opts: ['y<sup>2</sup>', 'y<sup>3</sup>', 'y<sup>4</sup>', 'y'],
+          ans: { coeff: '6', var1: 'x<sup>5</sup>', var2: 'y<sup>3</sup>' },
+          hint: '2 · 3 = 6; x<sup>2</sup> · x<sup>3</sup> = x<sup>2+3</sup> = x<sup>5</sup>; y<sup>1</sup> · y<sup>2</sup> = y<sup>3</sup>.'
+        },
+        {
+          expr: '(−4a<sup>3</sup>b) · (2ab<sup>4</sup>)',
+          var1Name: 'Змінна a',
+          var2Name: 'Змінна b',
+          coeffOpts: ['−8', '8', '−2', '−6'],
+          var1Opts: ['a<sup>3</sup>', 'a<sup>4</sup>', 'a<sup>2</sup>', 'a<sup>5</sup>'],
+          var2Opts: ['b<sup>4</sup>', 'b<sup>5</sup>', 'b<sup>3</sup>', 'b<sup>6</sup>'],
+          ans: { coeff: '−8', var1: 'a<sup>4</sup>', var2: 'b<sup>5</sup>' },
+          hint: '(−4) · 2 = −8; a<sup>3</sup> · a<sup>1</sup> = a<sup>4</sup>; b<sup>1</sup> · b<sup>4</sup> = b<sup>5</sup>.'
+        },
+        {
+          expr: '(−3m<sup>2</sup>n<sup>3</sup>) · (−5mn<sup>2</sup>)',
+          var1Name: 'Змінна m',
+          var2Name: 'Змінна n',
+          coeffOpts: ['15', '−15', '−8', '8'],
+          var1Opts: ['m<sup>2</sup>', 'm<sup>3</sup>', 'm<sup>4</sup>', 'm'],
+          var2Opts: ['n<sup>5</sup>', 'n<sup>6</sup>', 'n<sup>4</sup>', 'n'],
+          ans: { coeff: '15', var1: 'm<sup>3</sup>', var2: 'n<sup>5</sup>' },
+          hint: 'Мінус на мінус дає плюс: (−3)·(−5) = 15; m<sup>2</sup>·m = m<sup>3</sup>; n<sup>3</sup>·n<sup>2</sup> = n<sup>5</sup>.'
+        },
+        {
+          expr: '(2x<sup>3</sup>y<sup>2</sup>)<sup>2</sup>',
+          var1Name: 'Змінна x',
+          var2Name: 'Змінна y',
+          coeffOpts: ['4', '2', '8', '−4'],
+          var1Opts: ['x<sup>6</sup>', 'x<sup>5</sup>', 'x<sup>9</sup>', 'x<sup>3</sup>'],
+          var2Opts: ['y<sup>4</sup>', 'y<sup>2</sup>', 'y<sup>6</sup>', 'y<sup>8</sup>'],
+          ans: { coeff: '4', var1: 'x<sup>6</sup>', var2: 'y<sup>4</sup>' },
+          hint: 'Підносимо до квадрату кожен множник: 2<sup>2</sup> = 4; (x<sup>3</sup>)<sup>2</sup> = x<sup>3·2</sup> = x<sup>6</sup>; (y<sup>2</sup>)<sup>2</sup> = y<sup>4</sup>.'
+        },
+        {
+          expr: '(−2a<sup>2</sup>b)<sup>3</sup>',
+          var1Name: 'Змінна a',
+          var2Name: 'Змінна b',
+          coeffOpts: ['−8', '8', '−6', '6'],
+          var1Opts: ['a<sup>6</sup>', 'a<sup>5</sup>', 'a<sup>8</sup>', 'a<sup>3</sup>'],
+          var2Opts: ['b<sup>3</sup>', 'b<sup>4</sup>', 'b', 'b<sup>2</sup>'],
+          ans: { coeff: '−8', var1: 'a<sup>6</sup>', var2: 'b<sup>3</sup>' },
+          hint: '(−2)<sup>3</sup> = −8 (непарний степінь зберігає мінус); (a<sup>2</sup>)<sup>3</sup> = a<sup>6</sup>; b<sup>3</sup> = b<sup>3</sup>.'
+        },
+        {
+          expr: '(−3p<sup>4</sup>q)<sup>2</sup>',
+          var1Name: 'Змінна p',
+          var2Name: 'Змінна q',
+          coeffOpts: ['9', '−9', '−6', '6'],
+          var1Opts: ['p<sup>8</sup>', 'p<sup>6</sup>', 'p<sup>16</sup>', 'p<sup>4</sup>'],
+          var2Opts: ['q<sup>2</sup>', 'q', 'q<sup>3</sup>', 'q<sup>4</sup>'],
+          ans: { coeff: '9', var1: 'p<sup>8</sup>', var2: 'q<sup>2</sup>' },
+          hint: '(−3)<sup>2</sup> = +9 (парний степінь прибирає мінус); (p<sup>4</sup>)<sup>2</sup> = p<sup>8</sup>; q<sup>2</sup> = q<sup>2</sup>.'
+        },
+        {
+          expr: '(0.5x<sup>4</sup>y<sup>3</sup>) · (−6x<sup>2</sup>y)',
+          var1Name: 'Змінна x',
+          var2Name: 'Змінна y',
+          coeffOpts: ['−3', '3', '−12', '−30'],
+          var1Opts: ['x<sup>6</sup>', 'x<sup>8</sup>', 'x<sup>2</sup>', 'x<sup>5</sup>'],
+          var2Opts: ['y<sup>4</sup>', 'y<sup>3</sup>', 'y<sup>5</sup>', 'y<sup>2</sup>'],
+          ans: { coeff: '−3', var1: 'x<sup>6</sup>', var2: 'y<sup>4</sup>' },
+          hint: '0.5 · (−6) = −3; x<sup>4</sup> · x<sup>2</sup> = x<sup>6</sup>; y<sup>3</sup> · y<sup>1</sup> = y<sup>4</sup>.'
+        },
+        {
+          expr: '(−x<sup>2</sup>y<sup>3</sup>)<sup>2</sup> · (4xy)',
+          var1Name: 'Змінна x',
+          var2Name: 'Змінна y',
+          coeffOpts: ['4', '−4', '8', '−8'],
+          var1Opts: ['x<sup>5</sup>', 'x<sup>4</sup>', 'x<sup>6</sup>', 'x<sup>3</sup>'],
+          var2Opts: ['y<sup>7</sup>', 'y<sup>6</sup>', 'y<sup>9</sup>', 'y<sup>5</sup>'],
+          ans: { coeff: '4', var1: 'x<sup>5</sup>', var2: 'y<sup>7</sup>' },
+          hint: 'Спочатку підносимо до квадрату: (−x<sup>2</sup>y<sup>3</sup>)<sup>2</sup> = x<sup>4</sup>y<sup>6</sup>. Потім множимо на 4xy → 4x<sup>5</sup>y<sup>7</sup>.'
+        }
+      ],
+
+      init() {
+        this.idx = 0;
+        this.mistakes = 0;
+        this.activeProblems = shuffle(this.problems).slice(0, 6);
+        this.loadProblem();
+      },
+
+      loadProblem() {
+        const p = this.activeProblems[this.idx];
+        this.selected = { coeff: null, var1: null, var2: null };
+        this.solvedCurrent = false;
+
+        document.getElementById('g3LevelBadge').textContent = `Подарунок ${this.idx + 1} / ${this.activeProblems.length}`;
+        document.getElementById('g3TaskExpr').innerHTML = p.expr;
+        document.getElementById('g3LabelVar1').textContent = `2. ${p.var1Name}`;
+        document.getElementById('g3LabelVar2').textContent = `3. ${p.var2Name}`;
+        document.getElementById('g3GiftIcon').textContent = '📦';
+        document.getElementById('g3CheckBtn').classList.remove('hidden');
+        document.getElementById('g3NextBtn').classList.add('hidden');
+        document.getElementById('g3Feedback').classList.add('hidden');
+
+        this.renderColumn('g3ColCoeff', shuffle(p.coeffOpts), 'coeff');
+        this.renderColumn('g3ColVar1', shuffle(p.var1Opts), 'var1');
+        this.renderColumn('g3ColVar2', shuffle(p.var2Opts), 'var2');
+        this.updatePreview();
+      },
+
+      renderColumn(containerId, options, field) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'dial-option math-expr bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 rounded-xl py-3 px-2 font-extrabold text-base sm:text-lg text-white cursor-pointer';
+          btn.innerHTML = opt;
+          btn.onclick = () => {
+            if (this.solvedCurrent) return;
+            SoundEngine.playClick();
+            this.selected[field] = opt;
+            el.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.updatePreview();
+          };
+          el.appendChild(btn);
+        });
+      },
+
+      updatePreview() {
+        const c = this.selected.coeff || '?';
+        const v1 = this.selected.var1 || '· ?';
+        const v2 = this.selected.var2 || '· ?';
+        document.getElementById('g3AssembledPreview').innerHTML = `${c}${v1}${v2}`;
+      },
+
+      checkAnswer() {
+        if (!this.selected.coeff || !this.selected.var1 || !this.selected.var2) {
+          SoundEngine.playError();
+          App.showToast('Обери значення в усіх трьох колонках!', 'warn');
+          return;
+        }
+
+        const p = this.activeProblems[this.idx];
+        const fb = document.getElementById('g3Feedback');
+        const cOk = this.selected.coeff === p.ans.coeff;
+        const v1Ok = this.selected.var1 === p.ans.var1;
+        const v2Ok = this.selected.var2 === p.ans.var2;
+
+        fb.classList.remove('hidden');
+
+        if (cOk && v1Ok && v2Ok) {
+          this.solvedCurrent = true;
+          SoundEngine.playSuccess();
+          App.addScore(25);
+          document.getElementById('g3GiftIcon').textContent = '🎁';
+          document.getElementById('g3CheckBtn').classList.add('hidden');
+          document.getElementById('g3NextBtn').classList.remove('hidden');
+          document.getElementById('g3NextBtn').textContent =
+            this.idx === this.activeProblems.length - 1 ? 'Завершити Кузню! 🏆' : 'Наступний подарунок ➡️';
+
+          fb.className = 'mt-4 rounded-2xl p-4 text-sm font-semibold bg-emerald-900/60 border border-emerald-400/50 text-emerald-100 animate-pop';
+          fb.innerHTML = `✅ <strong>Подарунок успішно запаковано!</strong><br/><span class="math-expr text-amber-200">${p.hint}</span>`;
+        } else {
+          this.mistakes++;
+          SoundEngine.playError();
+          const wrongParts = [];
+          if (!cOk) wrongParts.push('коефіцієнт (перевір множення та знак)');
+          if (!v1Ok) wrongParts.push(`степінь для ${p.var1Name.toLowerCase()}`);
+          if (!v2Ok) wrongParts.push(`степінь для ${p.var2Name.toLowerCase()}`);
+
+          fb.className = 'mt-4 rounded-2xl p-4 text-sm font-semibold bg-rose-900/60 border border-rose-400/50 text-rose-100 animate-shake';
+          fb.innerHTML = `❌ <strong>Майже вийшло!</strong> Перевір: <em>${wrongParts.join(', ')}</em>. Згадай: при множенні степенів показники додаються, а при піднесенні до степеня — множаться!`;
+        }
+      },
+
+      nextProblem() {
+        SoundEngine.playClick();
+        if (this.idx < this.activeProblems.length - 1) {
+          this.idx++;
+          this.loadProblem();
+        } else {
+          const stars = this.mistakes <= 1 ? 3 : this.mistakes <= 3 ? 2 : 1;
+          App.awardStars(3, stars, `Усі 6 чарівних подарунків готові до свята! Помилок: <strong>${this.mistakes}</strong>. Ти чудово знаєш властивості степенів!`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       7. МІНІГРА 4: НОВОРІЧНИЙ ЕКСПРЕС (МНОГОЧЛЕНИ)
+       =========================================================== */
+    const Game4 = {
+      idx: 0,
+      correctCount: 0,
+      combo: 1,
+      answered: false,
+      activeQuestions: [],
+
+      questions: [
+        {
+          topic: 'Додавання многочленів',
+          prompt: 'Спрости суму многочленів:',
+          expr: '(3x<sup>2</sup> + 2x) + (x<sup>2</sup> − 5x)',
+          options: ['4x<sup>2</sup> − 3x', '4x<sup>2</sup> + 7x', '3x<sup>2</sup> − 3x', '4x<sup>4</sup> − 3x'],
+          correct: '4x<sup>2</sup> − 3x',
+          explain: 'Зводимо подібні доданки: 3x<sup>2</sup> + x<sup>2</sup> = 4x<sup>2</sup>, а 2x − 5x = −3x.'
+        },
+        {
+          topic: 'Віднімання многочленів',
+          prompt: 'Розкрий дужки та спрости вираз:',
+          expr: '(5a + 4) − (2a − 3)',
+          options: ['3a + 7', '3a + 1', '7a + 1', '3a − 7'],
+          correct: '3a + 7',
+          explain: 'Мінус перед дужками змінює знаки всередині: 5a + 4 − 2a + 3 = 3a + 7.'
+        },
+        {
+          topic: 'Множення одночлена на многочлен',
+          prompt: 'Виконай множення:',
+          expr: '3x(2x − 5)',
+          options: ['6x<sup>2</sup> − 15x', '6x<sup>2</sup> − 5', '5x<sup>2</sup> − 15x', '6x − 15x'],
+          correct: '6x<sup>2</sup> − 15x',
+          explain: 'Множимо 3x на кожен член у дужках: 3x · 2x = 6x<sup>2</sup> і 3x · (−5) = −15x.'
+        },
+        {
+          topic: 'Множення з мінусом',
+          prompt: 'Розкрий дужки:',
+          expr: '−2a(a<sup>2</sup> − 3a + 1)',
+          options: ['−2a<sup>3</sup> + 6a<sup>2</sup> − 2a', '−2a<sup>3</sup> − 6a<sup>2</sup> + 2a', '−2a<sup>3</sup> + 6a<sup>2</sup> + 1', '−2a<sup>2</sup> + 6a − 2'],
+          correct: '−2a<sup>3</sup> + 6a<sup>2</sup> − 2a',
+          explain: '−2a · a<sup>2</sup> = −2a<sup>3</sup>; −2a · (−3a) = +6a<sup>2</sup>; −2a · 1 = −2a.'
+        },
+        {
+          topic: 'Степінь многочлена',
+          prompt: 'Визнач степінь многочлена:',
+          expr: '4x<sup>3</sup>y<sup>2</sup> − 7x<sup>4</sup> + 2xy − 9',
+          options: ['5', '4', '3', '9'],
+          correct: '5',
+          explain: 'Степені членів: у 4x<sup>3</sup>y<sup>2</sup> це 3 + 2 = 5, у −7x<sup>4</sup> це 4, у 2xy це 2. Найбільший — 5!'
+        },
+        {
+          topic: 'Множення многочленів',
+          prompt: 'Перемнож двочлени та зведи подібні:',
+          expr: '(x + 3)(x − 2)',
+          options: ['x<sup>2</sup> + x − 6', 'x<sup>2</sup> − 6', 'x<sup>2</sup> − x − 6', 'x<sup>2</sup> + 5x − 6'],
+          correct: 'x<sup>2</sup> + x − 6',
+          explain: 'x·x − 2x + 3x − 6 = x<sup>2</sup> + x − 6.'
+        },
+        {
+          topic: 'Множення многочленів',
+          prompt: 'Виконай множення та спрости:',
+          expr: '(2a − 1)(a + 4)',
+          options: ['2a<sup>2</sup> + 7a − 4', '2a<sup>2</sup> − 4', '2a<sup>2</sup> + 9a − 4', '2a<sup>2</sup> − 7a − 4'],
+          correct: '2a<sup>2</sup> + 7a − 4',
+          explain: '2a·a + 2a·4 − 1·a − 1·4 = 2a<sup>2</sup> + 8a − a − 4 = 2a<sup>2</sup> + 7a − 4.'
+        },
+        {
+          topic: 'Спільний множник',
+          prompt: 'Винеси спільний множник за дужки:',
+          expr: '6x<sup>3</sup> − 9x<sup>2</sup>',
+          options: ['3x<sup>2</sup>(2x − 3)', '3x(2x<sup>2</sup> − 3)', '6x<sup>2</sup>(x − 3)', '3x<sup>2</sup>(2x − 9)'],
+          correct: '3x<sup>2</sup>(2x − 3)',
+          explain: 'Найбільший спільний дільник чисел 6 і 9 — це 3, а найменший степінь x — це x<sup>2</sup>. Отримуємо 3x<sup>2</sup>(2x − 3).'
+        }
+      ],
+
+      init() {
+        this.idx = 0;
+        this.correctCount = 0;
+        this.combo = 1;
+        this.activeQuestions = [...this.questions];
+        this.loadQuestion();
+      },
+
+      loadQuestion() {
+        const q = this.activeQuestions[this.idx];
+        this.answered = false;
+
+        document.getElementById('g4WagonBadge').textContent = `Вагон ${this.idx + 1} / ${this.activeQuestions.length}`;
+        document.getElementById('g4ComboBadge').textContent = `🔥 Комбо x${this.combo}`;
+        document.getElementById('g4TopicTag').textContent = q.topic;
+        document.getElementById('g4PromptText').textContent = q.prompt;
+        document.getElementById('g4QuestionExpr').innerHTML = q.expr;
+        document.getElementById('g4ExplainBox').classList.add('hidden');
+
+        // Оновлюємо позицію потяга
+        const progress = Math.round(((this.idx + 0.5) / this.activeQuestions.length) * 100);
+        document.getElementById('g4TrackFill').style.width = `${progress}%`;
+        document.getElementById('g4TrainIcon').style.left = `calc(${Math.min(88, Math.max(2, progress - 4))}%)`;
+
+        // Рендеримо 4 ящики-відповіді
+        const grid = document.getElementById('g4OptionsGrid');
+        grid.innerHTML = '';
+        const shuffledOpts = shuffle(q.options);
+
+        shuffledOpts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive math-expr bg-slate-800/90 hover:bg-slate-700/90 border-2 border-purple-400/40 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2 cursor-pointer';
+          btn.innerHTML = `<span class="text-xl opacity-80">🎁</span> <span>${opt}</span>`;
+          btn.onclick = () => this.selectOption(opt, btn);
+          grid.appendChild(btn);
+        });
+      },
+
+      selectOption(chosen, btnEl) {
+        if (this.answered) return;
+        this.answered = true;
+
+        const q = this.activeQuestions[this.idx];
+        const isCorrect = chosen === q.correct;
+        const grid = document.getElementById('g4OptionsGrid');
+
+        // Підсвічуємо правильну та обрану кнопки
+        grid.querySelectorAll('button').forEach(b => {
+          b.disabled = true;
+          const spanText = b.querySelectorAll('span')[1].innerHTML;
+          if (spanText === q.correct) {
+            b.className = 'btn-festive math-expr bg-emerald-600 border-2 border-emerald-300 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2';
+          } else if (b === btnEl && !isCorrect) {
+            b.className = 'btn-festive math-expr bg-rose-700 border-2 border-rose-300 rounded-2xl p-4 text-lg sm:text-xl font-extrabold text-white flex items-center justify-center gap-2 animate-shake';
+          } else {
+            b.style.opacity = '0.5';
+          }
+        });
+
+        const box = document.getElementById('g4ExplainBox');
+        const title = document.getElementById('g4ExplainTitle');
+        const text = document.getElementById('g4ExplainText');
+        const icon = document.getElementById('g4ExplainIcon');
+
+        if (isCorrect) {
+          this.correctCount++;
+          const gain = 20 * this.combo;
+          App.addScore(gain);
+          this.combo = Math.min(4, this.combo + 1);
+          SoundEngine.playSuccess();
+
+          box.className = 'rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop bg-emerald-900/65 border border-emerald-400/50';
+          icon.textContent = '🎉';
+          title.className = 'font-display font-extrabold text-base text-emerald-300';
+          title.textContent = `Правильно! +${gain} балів!`;
+        } else {
+          this.combo = 1;
+          SoundEngine.playError();
+
+          box.className = 'rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop bg-rose-900/65 border border-rose-400/50';
+          icon.textContent = '🧙‍♂️';
+          title.className = 'font-display font-extrabold text-base text-rose-300';
+          title.textContent = 'Трохи не так! Пояснення Чарівника:';
+        }
+
+        document.getElementById('g4ComboBadge').textContent = `🔥 Комбо x${this.combo}`;
+        text.innerHTML = q.explain;
+        document.getElementById('g4NextBtn').textContent =
+          this.idx === this.activeQuestions.length - 1 ? 'Прибути на станцію! 🎄' : 'Наступний вагон ➡️';
+        box.classList.remove('hidden');
+      },
+
+      nextQuestion() {
+        SoundEngine.playClick();
+        if (this.idx < this.activeQuestions.length - 1) {
+          this.idx++;
+          this.loadQuestion();
+        } else {
+          const stars = this.correctCount >= 7 ? 3 : this.correctCount >= 5 ? 2 : 1;
+          App.awardStars(4, stars, `Новорічний Експрес прибув вчасно! Правильних відповідей: <strong>${this.correctCount} з ${this.activeQuestions.length}</strong>.`);
+        }
+      }
+    };
+
+    /* ===========================================================
+       8. МІНІГРА 5: СТРИБКИ САНТИ (2D-ПЛАТФОРМЕР ІЗ АЛГЕБРА-БРАМАМИ)
+       =========================================================== */
+    const Game5 = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      running: false,
+      pausedForGate: false,
+      mode: 'algebra', // 'algebra' (з задачами на брамах) або 'free' (вільний платформер)
+      listenersAttached: false,
+
+      // Віртуальна висота світу (гарантує однакові стрибки на всіх екранах)
+      worldH: 420,
+      worldW: 3480,
+      viewW: 720,
+      scale: 1,
+      cameraX: 0,
+      elapsed: 0,
+      lastTime: 0,
+
+      // Керування
+      keys: { left: false, right: false },
+
+      // Параметри Санта-Клауса
+      player: null,
+      onPlatform: null,
+      checkpoint: { x: 60, y: 290 },
+
+      // Об'єкти рівня
+      platforms: [],
+      gifts: [],
+      gates: [],
+      checkpoints: [],
+      particles: [],
+      popups: [],
+      giftsCollected: 0,
+      gatesUnlocked: 0,
+      activeGate: null,
+      finishX: 3290,
+
+      // Банк швидких задач для Магічних Брам (одночлени та многочлени, 7 клас)
+      gateQuestions: [
+        {
+          prompt: 'Спрости добуток одночленів, щоб відкрити браму:',
+          expr: '3x<sup>2</sup> · 4x<sup>3</sup>',
+          options: ['12x<sup>5</sup>', '12x<sup>6</sup>', '7x<sup>5</sup>'],
+          correct: '12x<sup>5</sup>',
+          hint: 'Числа перемножуємо (3 · 4 = 12), а показники степенів додаємо (2 + 3 = 5)!'
+        },
+        {
+          prompt: 'Зведи подібні доданки:',
+          expr: '5a<sup>2</sup> − 8a<sup>2</sup> + 2a<sup>2</sup>',
+          options: ['−a<sup>2</sup>', 'a<sup>2</sup>', '−a<sup>6</sup>'],
+          correct: '−a<sup>2</sup>',
+          hint: 'Додай коефіцієнти: 5 − 8 + 2 = −1. Буквена частина a² не змінюється!'
+        },
+        {
+          prompt: 'Піднеси одночлен до степеня:',
+          expr: '(−2x<sup>3</sup>)<sup>2</sup>',
+          options: ['4x<sup>6</sup>', '−4x<sup>6</sup>', '4x<sup>5</sup>'],
+          correct: '4x<sup>6</sup>',
+          hint: 'Мінус у парному степені дає +, (−2)² = 4, а показники множаться: 3 · 2 = 6!'
+        },
+        {
+          prompt: 'Розкрий дужки перед мінусом:',
+          expr: '7x − (3x − 5)',
+          options: ['4x + 5', '4x − 5', '10x − 5'],
+          correct: '4x + 5',
+          hint: 'Мінус перед дужками змінює всі знаки всередині: 7x − 3x + 5 = 4x + 5!'
+        },
+        {
+          prompt: 'Виконай множення одночлена на многочлен:',
+          expr: '2a(3a − 4)',
+          options: ['6a<sup>2</sup> − 8a', '6a<sup>2</sup> − 4', '5a<sup>2</sup> − 8a'],
+          correct: '6a<sup>2</sup> − 8a',
+          hint: 'Помнож 2a на кожен доданок у дужках: 2a·3a = 6a², 2a·(−4) = −8a.'
+        },
+        {
+          prompt: 'Який степінь має одночлен?',
+          expr: '−9x<sup>3</sup>y<sup>2</sup>z',
+          options: ['6', '5', '9'],
+          correct: '6',
+          hint: 'Степінь одночлена — сума показників усіх змінних: 3 + 2 + 1 = 6 (у z показник 1)!'
+        },
+        {
+          prompt: 'Перемнож двочлени:',
+          expr: '(x + 2)(x + 3)',
+          options: ['x<sup>2</sup> + 5x + 6', 'x<sup>2</sup> + 6', 'x<sup>2</sup> + 6x + 5'],
+          correct: 'x<sup>2</sup> + 5x + 6',
+          hint: 'x·x + 3x + 2x + 2·3 = x² + 5x + 6.'
+        },
+        {
+          prompt: 'Винеси спільний множник за дужки:',
+          expr: '4m<sup>2</sup> + 6m',
+          options: ['2m(2m + 3)', '2m(2m + 6)', '4m(m + 2)'],
+          correct: '2m(2m + 3)',
+          hint: 'Спільний дільник для 4 і 6 — це 2, спільна змінна — m. Отримуємо 2m(2m + 3).'
+        }
+      ],
+
+      init() {
+        this.canvas = document.getElementById('santaCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+
+        if (!this.listenersAttached) {
+          this.attachListeners();
+          this.listenersAttached = true;
+        }
+        this.buildLevel();
+        this.setMode(this.mode);
+      },
+
+      resize() {
+        const container = document.getElementById('santaContainer');
+        if (!container || !this.canvas) return;
+        const rect = container.getBoundingClientRect();
+        const cssW = Math.max(300, Math.floor(rect.width));
+        const cssH = Math.max(320, Math.floor(rect.height));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = cssW * dpr;
+        this.canvas.height = cssH * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.scale = cssH / this.worldH;
+        this.viewW = cssW / this.scale;
+        if (this.player) this.draw();
+      },
+
+      attachListeners() {
+        window.addEventListener('resize', () => {
+          if (App.state.currentGame === 5) this.resize();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (App.state.currentGame !== 5) return;
+          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+            e.preventDefault();
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
+          if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && !e.repeat) {
+            this.requestJump();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (App.state.currentGame !== 5) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
+        });
+
+        // Сенсорні та мишачі кнопки під ареною
+        const bindMove = (id, dir) => {
+          const btn = document.getElementById(id);
+          const on = (e) => { if (e && e.cancelable) e.preventDefault(); this.keys[dir] = true; };
+          const off = () => { this.keys[dir] = false; };
+          btn.addEventListener('mousedown', on);
+          btn.addEventListener('mouseup', off);
+          btn.addEventListener('mouseleave', off);
+          btn.addEventListener('touchstart', on, { passive: false });
+          btn.addEventListener('touchend', off);
+          btn.addEventListener('touchcancel', off);
+        };
+        bindMove('g5LeftBtn', 'left');
+        bindMove('g5RightBtn', 'right');
+
+        const jumpBtn = document.getElementById('g5JumpBtn');
+        const triggerJump = (e) => {
+          if (e && e.cancelable) e.preventDefault();
+          this.requestJump();
+        };
+        jumpBtn.addEventListener('mousedown', triggerJump);
+        jumpBtn.addEventListener('touchstart', triggerJump, { passive: false });
+      },
+
+      setMode(newMode) {
+        this.stop();
+        this.mode = newMode;
+
+        const btnAlg = document.getElementById('g5ModeAlgebraBtn');
+        const btnFree = document.getElementById('g5ModeFreeBtn');
+        const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-amber-500 text-slate-950 border-amber-200';
+        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-800 text-amber-200 border-slate-600';
+
+        btnAlg.className = newMode === 'algebra' ? activeCls : idleCls;
+        btnFree.className = newMode === 'free' ? activeCls : idleCls;
+
+        if (newMode === 'algebra') {
+          document.getElementById('g5StartTitle').textContent = 'Санта та Магічні Алгебра-Брами!';
+          document.getElementById('g5StartDesc').innerHTML =
+            'Стрибай по снігових і <strong>рухомих платформах</strong>, використовуй <strong>подвійний стрибок</strong>, збирай подарунки та відкривай <strong>3 Алгебра-брами</strong>, щоб дістатися до Саней!';
+        } else {
+          document.getElementById('g5StartTitle').textContent = 'Вільний режим: Святкова пригода!';
+          document.getElementById('g5StartDesc').innerHTML =
+            'Усі брами вже відкриті! Просто біжи, стрибай по рухомих платформах і батутах та збери всі <strong>12 новорічних подарунків</strong> на шляху до Саней!';
+        }
+
+        this.buildLevel();
+        document.getElementById('g5GateOverlay').classList.add('hidden');
+        document.getElementById('g5StartOverlay').classList.remove('hidden');
+        this.updateHUD();
+        this.draw();
+      },
+
+      buildLevel() {
+        this.elapsed = 0;
+        this.cameraX = 0;
+        this.pausedForGate = false;
+        this.activeGate = null;
+        this.giftsCollected = 0;
+        this.gatesUnlocked = this.mode === 'free' ? 3 : 0;
+        this.particles = [];
+        this.popups = [];
+        this.checkpoint = { x: 60, y: 290 };
+
+        this.player = {
+          x: 60,
+          y: 290,
+          w: 32,
+          h: 46,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          grounded: false,
+          coyoteTimer: 0,
+          jumpBuffer: 0,
+          jumpsLeft: 2,
+          runAnim: 0
+        };
+        this.onPlatform = null;
+
+        // Платформи: статичні, рухомі горизонтально (moveX), рухомі вертикально (moveY) та батути (bounce)
+        this.platforms = [
+          // Зона 1
+          { x: 0,    y: 350, w: 320, h: 80, type: 'static' },
+          { x: 235,  y: 268, w: 120, h: 22, type: 'static' },
+          { x: 400,  y: 330, w: 185, h: 100, type: 'static' },
+          { x: 670,  y: 270, w: 118, h: 22, type: 'moveX', baseX: 675, range: 65, speed: 1.45, phase: 0, prevX: 670, prevY: 270, dx: 0, dy: 0 },
+          { x: 870,  y: 340, w: 280, h: 90, type: 'static' },
+
+          // Зона 2
+          { x: 1220, y: 330, w: 155, h: 100, type: 'static' },
+          { x: 1272, y: 314, w: 62,  h: 16,  type: 'bounce', bounceAnim: 0 },
+          { x: 1385, y: 192, w: 155, h: 22,  type: 'static' },
+          { x: 1430, y: 330, w: 155, h: 100, type: 'static' },
+          { x: 1650, y: 265, w: 118, h: 22,  type: 'moveY', baseY: 262, range: 64, speed: 1.55, phase: 0, prevX: 1650, prevY: 265, dx: 0, dy: 0 },
+          { x: 1835, y: 240, w: 130, h: 22,  type: 'static' },
+          { x: 1990, y: 340, w: 290, h: 90,  type: 'static' },
+
+          // Зона 3
+          { x: 2390, y: 295, w: 118, h: 22,  type: 'moveX', baseX: 2395, range: 62, speed: 1.65, phase: 0.4, prevX: 2390, prevY: 295, dx: 0, dy: 0 },
+          { x: 2580, y: 265, w: 125, h: 22,  type: 'static' },
+          { x: 2610, y: 249, w: 62,  h: 16,  type: 'bounce', bounceAnim: 0 },
+          { x: 2735, y: 162, w: 145, h: 22,  type: 'static' },
+          { x: 2765, y: 295, w: 118, h: 22,  type: 'moveY', baseY: 292, range: 52, speed: 1.75, phase: 1.6, prevX: 2765, prevY: 295, dx: 0, dy: 0 },
+          { x: 2950, y: 340, w: 530, h: 90,  type: 'static' }
+        ];
+
+        // 12 новорічних подарунків уздовж усього маршруту
+        const giftColors = ['#fb7185', '#38bdf8', '#fde047', '#34d399', '#c084fc'];
+        const giftCoords = [
+          [295, 226], [492, 286], [730, 220],
+          [1298, 255], [1435, 148], [1495, 148],
+          [1708, 178], [1900, 196],
+          [2450, 245], [2640, 200], [2805, 118], [2824, 215]
+        ];
+        this.gifts = giftCoords.map(([x, y], i) => ({
+          x,
+          y,
+          collected: false,
+          color: giftColors[i % giftColors.length],
+          phase: i * 0.7
+        }));
+
+        // Чекпоінти-льодяники після першої та другої брами
+        this.checkpoints = [
+          { x: 1112, y: 340, activated: false },
+          { x: 2240, y: 340, activated: false }
+        ];
+
+        // 3 Магічні Алгебра-Брами з випадковими задачами з банку
+        const pickedQuestions = shuffle(this.gateQuestions).slice(0, 3);
+        const gatePositions = [1052, 2170, 3090];
+        this.gates = gatePositions.map((gx, i) => ({
+          id: i + 1,
+          x: gx,
+          y: 205,
+          w: 28,
+          h: 135,
+          unlocked: this.mode === 'free',
+          question: pickedQuestions[i]
+        }));
+      },
+
+      startRun() {
+        SoundEngine.playClick();
+        this.stop();
+        this.buildLevel();
+        document.getElementById('g5StartOverlay').classList.add('hidden');
+        document.getElementById('g5GateOverlay').classList.add('hidden');
+        this.running = true;
+        this.lastTime = performance.now();
+        this.updateHUD();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      stop() {
+        this.running = false;
+        this.pausedForGate = false;
+        this.keys.left = false;
+        this.keys.right = false;
+        if (this.animId) {
+          cancelAnimationFrame(this.animId);
+          this.animId = null;
+        }
+      },
+
+      requestJump() {
+        if (!this.running || this.pausedForGate || !this.player) return;
+        this.player.jumpBuffer = 0.13;
+      },
+
+      playJumpSound(isDouble = false) {
+        if (!SoundEngine.enabled) return;
+        SoundEngine.ensureStarted();
+        try {
+          if (!SoundEngine.synth) return;
+          SoundEngine.synth.triggerAttackRelease(isDouble ? 'A5' : 'E5', '32n');
+        } catch (e) {}
+      },
+
+      spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 170;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            color,
+            size: 2.5 + Math.random() * 3.5,
+            life: 0.65 + Math.random() * 0.35
+          });
+        }
+      },
+
+      addPopup(x, y, text, color) {
+        this.popups.push({ x, y, text, color, life: 1.0 });
+      },
+
+      updateHUD() {
+        document.getElementById('g5GiftsText').textContent = `🎁 ${this.giftsCollected} / ${this.gifts.length}`;
+        document.getElementById('g5GatesText').textContent =
+          this.mode === 'free' ? '✨ Вільний' : `🔮 ${this.gatesUnlocked} / ${this.gates.length}`;
+        const pct = this.player ? Math.min(100, Math.max(0, Math.round((this.player.x / this.finishX) * 100))) : 0;
+        document.getElementById('g5ProgressText').textContent = `🏁 ${pct}%`;
+      },
+
+      loop(timestamp) {
+        if (!this.running) return;
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.035);
+        this.lastTime = timestamp;
+
+        if (!this.pausedForGate) {
+          this.update(dt);
+        }
+        this.draw();
+        this.animId = requestAnimationFrame((ts) => this.loop(ts));
+      },
+
+      update(dt) {
+        this.elapsed += dt;
+        const p = this.player;
+
+        // 1. Оновлюємо рухомі платформи та батути
+        for (const plat of this.platforms) {
+          plat.prevX = plat.x;
+          plat.prevY = plat.y;
+          if (plat.type === 'moveX') {
+            plat.x = plat.baseX + Math.sin(this.elapsed * plat.speed + plat.phase) * plat.range;
+          } else if (plat.type === 'moveY') {
+            plat.y = plat.baseY + Math.sin(this.elapsed * plat.speed + plat.phase) * plat.range;
+          } else if (plat.type === 'bounce' && plat.bounceAnim > 0) {
+            plat.bounceAnim = Math.max(0, plat.bounceAnim - dt * 4);
+          }
+          plat.dx = plat.x - plat.prevX;
+          plat.dy = plat.y - plat.prevY;
+        }
+
+        // Якщо Санта стоїть на рухомій платформі — веземо його разом із нею
+        if (this.onPlatform) {
+          p.x += this.onPlatform.dx;
+          p.y += this.onPlatform.dy;
+        }
+
+        // 2. Горизонтальний рух Санти
+        const moveSpeed = 245;
+        if (this.keys.left && !this.keys.right) {
+          p.vx = -moveSpeed;
+          p.facing = -1;
+          p.runAnim += dt * 11;
+        } else if (this.keys.right && !this.keys.left) {
+          p.vx = moveSpeed;
+          p.facing = 1;
+          p.runAnim += dt * 11;
+        } else {
+          p.vx *= Math.pow(0.001, dt); // плавне гальмування
+          if (Math.abs(p.vx) < 8) p.vx = 0;
+        }
+
+        // 3. Таймери стрибка (coyote time + jump buffer + подвійний стрибок)
+        if (p.grounded) {
+          p.coyoteTimer = 0.11;
+          p.jumpsLeft = 2;
+        } else {
+          p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+        }
+
+        if (p.jumpBuffer > 0) {
+          p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+          if (p.coyoteTimer > 0) {
+            // Основний стрибок
+            p.vy = -545;
+            p.grounded = false;
+            p.coyoteTimer = 0;
+            p.jumpBuffer = 0;
+            p.jumpsLeft = 1;
+            this.onPlatform = null;
+            this.playJumpSound(false);
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#f8fafc', 7);
+          } else if (p.jumpsLeft > 0) {
+            // Подвійний сніговий стрибок у повітрі!
+            p.vy = -475;
+            p.jumpsLeft = 0;
+            p.jumpBuffer = 0;
+            this.onPlatform = null;
+            this.playJumpSound(true);
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#38bdf8', 11);
+          }
+        }
+
+        // 4. Гравітація та інтегрування позиції
+        const prevBottom = p.y + p.h;
+        p.vy = Math.min(820, p.vy + 1320 * dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        // Межі світу
+        p.x = Math.max(8, Math.min(this.worldW - p.w - 8, p.x));
+
+        // 5. Колізія з платформами (приземлення зверху)
+        p.grounded = false;
+        this.onPlatform = null;
+
+        if (p.vy >= 0) {
+          for (const plat of this.platforms) {
+            const horizOverlap = p.x + p.w - 6 > plat.x && p.x + 6 < plat.x + plat.w;
+            const wasAbove = prevBottom <= plat.prevY + 14;
+            const nowTouching = p.y + p.h >= plat.y;
+
+            if (horizOverlap && wasAbove && nowTouching) {
+              if (plat.type === 'bounce') {
+                // Пружний батут-подарунок!
+                p.y = plat.y - p.h;
+                p.vy = -730;
+                p.grounded = false;
+                p.jumpsLeft = 1;
+                plat.bounceAnim = 1;
+                this.playJumpSound(true);
+                this.spawnParticles(p.x + p.w / 2, plat.y, '#fde047', 16);
+                this.addPopup(p.x + p.w / 2, p.y - 10, 'Уііі! ✨', '#fde047');
+              } else {
+                p.y = plat.y - p.h;
+                p.vy = 0;
+                p.grounded = true;
+                this.onPlatform = plat;
+              }
+              break;
+            }
+          }
+        }
+
+        // 6. Перевірка Магічних Алгебра-Брам
+        for (const gate of this.gates) {
+          if (!gate.unlocked) {
+            const touchingGate =
+              p.x + p.w >= gate.x - 4 &&
+              p.x <= gate.x + gate.w &&
+              p.y + p.h > gate.y;
+            if (touchingGate) {
+              p.x = gate.x - p.w - 5;
+              p.vx = 0;
+              this.openGateModal(gate);
+              return;
+            }
+          }
+        }
+
+        // 7. Збір подарунків
+        for (const g of this.gifts) {
+          if (g.collected) continue;
+          const gy = g.y + Math.sin(this.elapsed * 3.2 + g.phase) * 5;
+          const dx = (p.x + p.w / 2) - g.x;
+          const dy = (p.y + p.h / 2) - gy;
+          if (dx * dx + dy * dy < 34 * 34) {
+            g.collected = true;
+            this.giftsCollected++;
+            App.addScore(15);
+            SoundEngine.playSuccess();
+            this.spawnParticles(g.x, gy, g.color, 15);
+            this.addPopup(g.x, gy - 14, '+15 🎁', '#fde047');
+            this.updateHUD();
+          }
+        }
+
+        // 8. Активація чекпоінтів
+        for (const cp of this.checkpoints) {
+          if (!cp.activated && p.x + p.w / 2 >= cp.x) {
+            cp.activated = true;
+            this.checkpoint = { x: cp.x - 10, y: cp.y - p.h - 4 };
+            SoundEngine.playClick();
+            this.spawnParticles(cp.x, cp.y - 36, '#34d399', 16);
+            this.addPopup(cp.x, cp.y - 58, 'Чекпоінт! 🍬', '#34d399');
+          }
+        }
+
+        // 9. Падіння у снігову прірву — м'яке повернення на чекпоінт
+        if (p.y > this.worldH + 55) {
+          SoundEngine.playError();
+          p.x = this.checkpoint.x;
+          p.y = this.checkpoint.y;
+          p.vx = 0;
+          p.vy = 0;
+          p.jumpsLeft = 2;
+          this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#f8fafc', 18);
+          this.addPopup(p.x + p.w / 2, p.y - 12, 'Спробуй ще! ❄️', '#38bdf8');
+        }
+
+        // 10. Фініш біля Золотих Саней!
+        if (p.x + p.w >= this.finishX) {
+          this.finishLevel();
+          return;
+        }
+
+        // 11. Плавне слідування камери
+        const targetCam = p.x - this.viewW * 0.36;
+        const maxCam = Math.max(0, this.worldW - this.viewW);
+        const clampedCam = Math.max(0, Math.min(maxCam, targetCam));
+        this.cameraX += (clampedCam - this.cameraX) * Math.min(1, dt * 8);
+
+        // 12. Оновлення частинок і підписів
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 48 * dt;
+          this.popups[i].life -= dt * 1.1;
+          if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+        }
+
+        this.updateHUD();
+      },
+
+      openGateModal(gate) {
+        this.pausedForGate = true;
+        this.activeGate = gate;
+        this.keys.left = false;
+        this.keys.right = false;
+        SoundEngine.playClick();
+
+        const q = gate.question;
+        document.getElementById('g5GatePrompt').textContent = q.prompt;
+        document.getElementById('g5GateExpr').innerHTML = q.expr;
+        const hintEl = document.getElementById('g5GateHint');
+        hintEl.classList.add('hidden');
+
+        const optsEl = document.getElementById('g5GateOptions');
+        optsEl.innerHTML = '';
+
+        shuffle(q.options).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive btn-gold math-expr rounded-2xl py-3 px-4 text-lg font-extrabold cursor-pointer';
+          btn.innerHTML = opt;
+          btn.onclick = () => this.answerGate(opt, btn);
+          optsEl.appendChild(btn);
+        });
+
+        document.getElementById('g5GateOverlay').classList.remove('hidden');
+      },
+
+      answerGate(chosen, btnEl) {
+        const gate = this.activeGate;
+        if (!gate) return;
+        const q = gate.question;
+
+        if (chosen === q.correct) {
+          gate.unlocked = true;
+          this.gatesUnlocked++;
+          App.addScore(30);
+          SoundEngine.playSuccess();
+          this.spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, '#38bdf8', 28);
+          this.spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, '#fde047', 16);
+          this.addPopup(gate.x + 10, gate.y + 30, 'Браму відкрито! +30 🔮', '#34d399');
+
+          document.getElementById('g5GateOverlay').classList.add('hidden');
+          this.pausedForGate = false;
+          this.activeGate = null;
+          this.lastTime = performance.now();
+          this.updateHUD();
+        } else {
+          SoundEngine.playError();
+          btnEl.classList.add('animate-shake');
+          setTimeout(() => btnEl.classList.remove('animate-shake'), 420);
+          const hintEl = document.getElementById('g5GateHint');
+          hintEl.innerHTML = `🧙‍♂️ <strong>Підказка:</strong> ${q.hint}`;
+          hintEl.classList.remove('hidden');
+        }
+      },
+
+      finishLevel() {
+        this.stop();
+        const gCount = this.giftsCollected;
+        const stars = gCount >= 10 ? 3 : gCount >= 6 ? 2 : 1;
+        const modeInfo = this.mode === 'algebra'
+          ? `Усі <strong>3 Магічні Алгебра-Брами</strong> подолано!`
+          : `Ти чудово пройшов маршрут у вільному режимі! Спробуй також режим з Алгебра-брамами.`;
+        App.awardStars(5, stars, `Санта дістався до Золотих Саней! Зібрано подарунків: <strong>${gCount} з ${this.gifts.length}</strong>. ${modeInfo}`);
+      },
+
+      draw() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+
+        ctx.save();
+        ctx.scale(this.scale, this.scale);
+
+        const vw = this.viewW;
+        const vh = this.worldH;
+
+        // 1. Зоряне небо та Місяць (паралакс)
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
+        skyGrad.addColorStop(0, '#071330');
+        skyGrad.addColorStop(0.65, '#132d5e');
+        skyGrad.addColorStop(1, '#1e4278');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // Повний Місяць
+        const moonX = vw * 0.82 - this.cameraX * 0.03;
+        ctx.beginPath();
+        ctx.arc(moonX, 74, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef9c3';
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Зірочки
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        for (let i = 0; i < 28; i++) {
+          const sx = ((i * 137 - this.cameraX * 0.08) % (vw + 60) + (vw + 60)) % (vw + 60) - 30;
+          const sy = 18 + (i * 41) % 165;
+          const r = (i % 3 === 0) ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Далекі засніжені гори (паралакс 0.18)
+        ctx.fillStyle = '#0f234c';
+        for (let m = -1; m < 10; m++) {
+          const mx = m * 260 - (this.cameraX * 0.18) % 260;
+          ctx.beginPath();
+          ctx.moveTo(mx, vh);
+          ctx.lineTo(mx + 130, 185);
+          ctx.lineTo(mx + 260, vh);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Середній план: зимові ялинки (паралакс 0.42)
+        ctx.fillStyle = '#0a3340';
+        for (let t = -1; t < 18; t++) {
+          const tx = t * 110 - (this.cameraX * 0.42) % 110;
+          const th = 70 + (t % 3) * 18;
+          ctx.beginPath();
+          ctx.moveTo(tx + 30, vh - th);
+          ctx.lineTo(tx, vh);
+          ctx.lineTo(tx + 60, vh);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Світові координати (зсув камери)
+        ctx.save();
+        ctx.translate(-this.cameraX, 0);
+
+        // Платформи
+        for (const plat of this.platforms) {
+          if (plat.x + plat.w < this.cameraX - 60 || plat.x > this.cameraX + vw + 60) continue;
+
+          if (plat.type === 'bounce') {
+            const squish = plat.bounceAnim ? Math.sin(plat.bounceAnim * Math.PI) * 5 : 0;
+            ctx.fillStyle = '#e11d48';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y + squish, plat.w, plat.h - squish * 0.5, 6);
+            ctx.fill();
+            ctx.stroke();
+            // Смужка-пружина зверху
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(plat.x + 8, plat.y + 3 + squish, plat.w - 16, 4);
+            continue;
+          }
+
+          // Основа платформи
+          if (plat.type === 'moveX' || plat.type === 'moveY') {
+            const grad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h);
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Стрілочки руху на платформі
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = '700 12px Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(plat.type === 'moveX' ? '◄  ►' : '▲ ▼', plat.x + plat.w / 2, plat.y + plat.h / 2 + 1);
+          } else {
+            // Звичайна сніжно-дерев'яна земля / платформа
+            ctx.fillStyle = '#472a1c';
+            ctx.beginPath();
+            ctx.roundRect(plat.x, plat.y + 6, plat.w, plat.h - 6, 8);
+            ctx.fill();
+
+            // Пухкий білий сніг зверху
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.roundRect(plat.x - 2, plat.y, plat.w + 4, 14, 7);
+            ctx.fill();
+
+            // Крижана тінь під снігом
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(plat.x + 4, plat.y + 11, plat.w - 8, 3);
+          }
+        }
+
+        // Чекпоінти-льодяники
+        for (const cp of this.checkpoints) {
+          ctx.strokeStyle = cp.activated ? '#34d399' : '#cbd5e1';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y);
+          ctx.lineTo(cp.x, cp.y - 46);
+          ctx.stroke();
+
+          // Прапорець
+          ctx.fillStyle = cp.activated ? '#fde047' : '#fb7185';
+          ctx.beginPath();
+          ctx.moveTo(cp.x, cp.y - 46);
+          ctx.lineTo(cp.x + 26, cp.y - 36);
+          ctx.lineTo(cp.x, cp.y - 26);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Магічні Алгебра-Брами
+        for (const gate of this.gates) {
+          if (gate.unlocked) {
+            // Відкрита святкова арка
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(gate.x + 6, gate.y, 16, gate.h);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+            ctx.fillRect(gate.x + 6, gate.y, 16, gate.h);
+          } else {
+            // Закритий крижаний бар'єр
+            const gGrad = ctx.createLinearGradient(gate.x, gate.y, gate.x + gate.w, gate.y + gate.h);
+            gGrad.addColorStop(0, '#38bdf8');
+            gGrad.addColorStop(0.5, '#818cf8');
+            gGrad.addColorStop(1, '#38bdf8');
+            ctx.save();
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = gGrad;
+            ctx.beginPath();
+            ctx.roundRect(gate.x, gate.y, gate.w, gate.h, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // Іконка магічного замка
+            ctx.font = '22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔮', gate.x + gate.w / 2, gate.y + gate.h / 2);
+          }
+        }
+
+        // Подарунки 🎁
+        for (const g of this.gifts) {
+          if (g.collected) continue;
+          const gy = g.y + Math.sin(this.elapsed * 3.2 + g.phase) * 5;
+          ctx.save();
+          ctx.translate(g.x, gy);
+          ctx.shadowColor = g.color;
+          ctx.shadowBlur = 12;
+          // Коробка
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.roundRect(-13, -13, 26, 26, 5);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          // Стрічки
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-3, -13, 6, 26);
+          ctx.fillRect(-13, -3, 26, 6);
+          // Бантик зверху
+          ctx.beginPath();
+          ctx.arc(-4, -15, 4, 0, Math.PI * 2);
+          ctx.arc(4, -15, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Фініш: Святкові Золоті Сани та Ялинка
+        this.drawFinishZone(ctx);
+
+        // Санта-Клаус!
+        this.drawSanta(ctx, this.player);
+
+        // Частинки
+        for (const pt of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Спливаючі написи
+        for (const pop of this.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.font = '800 15px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore(); // кінець зсуву камери
+        ctx.restore(); // кінець масштабування
+      },
+
+      drawFinishZone(ctx) {
+        const fx = this.finishX;
+        const fy = 340;
+
+        // Святкова ялинка за санями
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.moveTo(fx + 85, fy - 120);
+        ctx.lineTo(fx + 40, fy - 15);
+        ctx.lineTo(fx + 130, fy - 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(fx + 77, fy - 15, 16, 15);
+
+        // Зірка на ялинці
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⭐', fx + 85, fy - 122);
+
+        // Золоті Сани
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(fx - 10, fy - 2);
+        ctx.lineTo(fx + 74, fy - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(fx, fy - 34, 68, 28, [6, 6, 14, 14]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Табличка ФІНІШ
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 14px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ФІНІШ 🎄', fx + 34, fy - 52);
+      },
+
+      drawSanta(ctx, p) {
+        const cx = p.x + p.w / 2;
+        const cy = p.y + p.h / 2;
+        const legSwing = p.grounded && Math.abs(p.vx) > 20 ? Math.sin(p.runAnim) * 6 : 0;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(p.facing, 1);
+
+        // Чобітки
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-10 + legSwing, 14, 9, 9, 3);
+        ctx.roundRect(1 - legSwing, 14, 9, 9, 3);
+        ctx.fill();
+
+        // Червоний кожушок Санти
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.roundRect(-13, -4, 26, 21, 7);
+        ctx.fill();
+
+        // Біле хутро внизу кожушка та по центру
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-13, 12, 26, 5);
+        ctx.fillRect(-2, -3, 4, 16);
+
+        // Чорний ремінь із золотою пряжкою
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-13, 5, 26, 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-3, 4, 7, 6);
+
+        // Голова та рум'яні щічки
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -11, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Біла борода
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(2, -5, 8.5, 0, Math.PI);
+        ctx.fill();
+
+        // Око
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(4, -12, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Червона шапка Санти
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.moveTo(-11, -16);
+        ctx.quadraticCurveTo(0, -32, 11, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Хвіст шапки та білий помпон
+        ctx.beginPath();
+        ctx.moveTo(-6, -24);
+        ctx.lineTo(-15, -18);
+        ctx.lineTo(-8, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-12, -19, 24, 5, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-15, -17, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    };
+
+    /* ===========================================================
+       9. БЕЗПЕЧНИЙ ЗАПУСК ПІСЛЯ ЗАВАНТАЖЕННЯ СТОРІНКИ
+       =========================================================== */
+    window.onload = function () {
+      try {
+        SnowBackground.init();
+        App.init();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
