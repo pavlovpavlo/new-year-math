@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Геометрія • 7 клас: I та II ознаки рівності трикутників</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --grid-color: rgba(99, 102, 241, 0.08);
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    /* Інтерактивні елементи на SVG */
+    .svg-hit-side {
+      cursor: pointer;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+    .svg-side-visual {
+      pointer-events: none;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, filter 0.18s ease;
+    }
+    .svg-group-side:hover .svg-side-visual {
+      stroke: #4f46e5;
+      stroke-width: 5;
+    }
+    .svg-group-side.selected .svg-side-visual {
+      stroke: #0d9488;
+      stroke-width: 6;
+      filter: drop-shadow(0 0 4px rgba(13, 148, 136, 0.55));
+    }
+    .svg-group-side.correct-el .svg-side-visual {
+      stroke: #16a34a !important;
+      stroke-width: 6 !important;
+    }
+    .svg-group-side.wrong-el .svg-side-visual {
+      stroke: #dc2626 !important;
+      stroke-width: 6 !important;
+    }
+
+    .svg-group-angle {
+      cursor: pointer;
+    }
+    .svg-angle-wedge {
+      fill: rgba(99, 102, 241, 0.08);
+      stroke: rgba(99, 102, 241, 0.35);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+      transition: all 0.18s ease;
+    }
+    .svg-group-angle:hover .svg-angle-wedge {
+      fill: rgba(79, 70, 229, 0.24);
+      stroke: #4f46e5;
+      stroke-width: 2.5;
+      stroke-dasharray: none;
+    }
+    .svg-group-angle.selected .svg-angle-wedge {
+      fill: rgba(13, 148, 136, 0.32);
+      stroke: #0d9488;
+      stroke-width: 3;
+      stroke-dasharray: none;
+    }
+    .svg-group-angle.correct-el .svg-angle-wedge {
+      fill: rgba(22, 163, 74, 0.32) !important;
+      stroke: #16a34a !important;
+      stroke-width: 3 !important;
+      stroke-dasharray: none !important;
+    }
+    .svg-group-angle.wrong-el .svg-angle-wedge {
+      fill: rgba(220, 38, 38, 0.28) !important;
+      stroke: #dc2626 !important;
+      stroke-width: 3 !important;
+      stroke-dasharray: none !important;
+    }
+
+    /* Вбудовані випадаючі списки у тексті доведення */
+    .inline-select {
+      display: inline-block;
+      margin: 2px 4px;
+      padding: 4px 28px 4px 10px;
+      font-weight: 600;
+      color: #312e81;
+      background-color: #eef2ff;
+      border: 2px solid #a5b4fc;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%234f46e5' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 14px;
+    }
+    .inline-select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+    .inline-select.select-correct {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .inline-select.select-wrong {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    /* Плавна поява карток */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+
+    /* Конфетті поверх фінального екрана */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Полотно для святкового конфетті -->
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- Основний контейнер -->
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- ==================== 1. СТАРТОВИЙ ЕКРАН ==================== -->
+    <section id="screen-start" class="animate-card">
+      <div class="bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 overflow-hidden">
+        <!-- Верхній банер -->
+        <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-teal-600 px-6 py-8 sm:px-10 sm:py-10 text-white relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-3">
+              📐 Інтерактивний тренажер
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Геометрія • 7 клас: I та II ознаки рівності трикутників
+            </h1>
+            <p class="mt-2.5 text-indigo-100 text-sm sm:text-base max-w-2xl">
+              25 інтерактивних завдань у випадковому порядку: обирай сторони й кути прямо на рисунках, доповнюй доведення, знаходь «пастки» та обчислюй невідомі елементи.
+            </p>
+          </div>
+          <!-- Декоративний SVG-трикутник -->
+          <svg class="hidden sm:block absolute right-6 bottom-2 w-36 h-36 text-white/10" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3">
+            <polygon points="60,12 108,100 12,100" />
+            <line x1="60" y1="12" x2="60" y2="100" stroke-dasharray="5 5" />
+          </svg>
+        </div>
+
+        <!-- Форма входу -->
+        <div class="p-6 sm:p-10">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0">25</div>
+              <div>
+                <div class="text-sm font-bold text-slate-800">Різних завдань</div>
+                <div class="text-xs text-slate-500">Випадковий порядок</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100">
+              <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shrink-0">4</div>
+              <div>
+                <div class="text-sm font-bold text-slate-800">Формати вправ</div>
+                <div class="text-xs text-slate-500">Рисунки, доведення, задачі</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+              <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shrink-0">💡</div>
+              <div>
+                <div class="text-sm font-bold text-slate-800">Миттєві пояснення</div>
+                <div class="text-xs text-slate-500">Після кожного кроку</div>
+              </div>
+            </div>
+          </div>
+
+          <form id="start-form" class="space-y-5" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Прізвище, ім'я, по батькові <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="student-name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Наприклад: Коваленко Іван Петрович"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                />
+              </div>
+              <div>
+                <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Клас <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="student-class"
+                  type="text"
+                  required
+                  placeholder="Наприклад: 7-А"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                />
+              </div>
+            </div>
+
+            <div id="start-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 font-medium">
+              Будь ласка, заповни поля «Прізвище, ім'я, по батькові» та «Клас», щоб почати тренажер.
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2"
+            >
+              <span>Почати тренажер</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ЕКРАН ТРЕНУВАННЯ ==================== -->
+    <section id="screen-quiz" class="hidden space-y-5">
+      <!-- Верхня панель прогресу (лише ПІБ, клас, прогрес-бар і номер завдання) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm shrink-0">
+              🎓
+            </div>
+            <div id="hud-student" class="text-sm sm:text-base font-bold text-slate-800 leading-tight"></div>
+          </div>
+
+          <span id="hud-progress-text" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 font-bold text-indigo-700 text-sm border border-indigo-100">
+            Завдання 1 з 25
+          </span>
+        </div>
+
+        <!-- Прогрес-бар -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Картка завдання -->
+      <div id="task-card" class="bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 p-5 sm:p-8 animate-card">
+        <!-- Бейдж типу завдання -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="task-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100"></span>
+          <span id="task-topic" class="text-xs font-semibold text-slate-400"></span>
+        </div>
+
+        <!-- Текст запитання -->
+        <h2 id="task-prompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5"></h2>
+
+        <!-- SVG-схема -->
+        <div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3 sm:p-5 mb-5 flex flex-col items-center justify-center">
+          <div id="task-svg-container" class="w-full max-w-xl flex justify-center"></div>
+          <!-- Плашки обраних елементів (для механіки кліку по SVG) -->
+          <div id="svg-selected-bar" class="hidden w-full mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+              <span class="font-semibold text-slate-500">Обрано:</span>
+              <div id="svg-selected-chips" class="flex flex-wrap gap-1.5">
+                <span class="text-slate-400 italic">нічого не обрано</span>
+              </div>
+            </div>
+            <button id="btn-reset-selection" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+              Скинути вибір
+            </button>
+          </div>
+        </div>
+
+        <!-- Зона відповіді (динамічна для кожної з 4 механік) -->
+        <div id="task-interaction-area" class="mb-5"></div>
+
+        <!-- Зона доброзичливого зворотного зв'язку -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border text-sm sm:text-base">
+          <div id="feedback-title" class="font-bold mb-1 flex items-center gap-2"></div>
+          <p id="feedback-explanation" class="leading-relaxed"></p>
+        </div>
+
+        <!-- Кнопки дій -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button
+            id="btn-check"
+            type="button"
+            class="w-full sm:w-auto px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-600/20 transition"
+          >
+            Перевірити
+          </button>
+          <button
+            id="btn-next"
+            type="button"
+            class="hidden w-full sm:w-auto px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2"
+          >
+            <span id="btn-next-label">Далі →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ФІНАЛЬНИЙ ЕКРАН ==================== -->
+    <section id="screen-finish" class="hidden animate-card">
+      <div class="bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 overflow-hidden text-center">
+        <div class="bg-gradient-to-r from-indigo-600 via-teal-600 to-emerald-500 px-6 py-12 sm:py-16 text-white">
+          <div class="text-6xl mb-4">🎉</div>
+          <h2 id="finish-greeting" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug max-w-2xl mx-auto"></h2>
+          <p class="mt-4 text-indigo-50 text-base sm:text-lg max-w-xl mx-auto">
+            Чудова робота з геометрії! Можеш закрити цю вкладку.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // ПОСИЛАННЯ НА GOOGLE APPS SCRIPT (ТИХА ВІДПРАВКА В ТАБЛИЦЮ ВЧИТЕЛЯ)
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxaYUIWvPfPqOrm6LdVAvygTY34LJa_cyjqEqut0sIFiT78cuS82gBwQrNX3wJ78wevpg/exec';
+
+    // =========================================================================
+    // ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ ПОБУДОВИ ЧІТКИХ SVG-СХЕМ
+    // =========================================================================
+    const SVG = {
+      wrap(content, w = 480, h = 230) {
+        return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[270px] select-none" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+      },
+
+      line(p1, p2, color = "#1e293b", width = 2.6, dash = "") {
+        return `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ""} />`;
+      },
+
+      poly(pts, fill = "rgba(99, 102, 241, 0.05)", stroke = "#1e293b", width = 2.6) {
+        const s = pts.map(p => p.join(",")).join(" ");
+        return `<polygon points="${s}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" />`;
+      },
+
+      dot(p, color = "#1e293b", r = 3.2) {
+        return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" />`;
+      },
+
+      label(x, y, text, color = "#0f172a", size = 16, weight = "700") {
+        return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="middle" dominant-baseline="central" style="paint-order:stroke; stroke:#ffffff; stroke-width:4.5px; stroke-linejoin:round;">${text}</text>`;
+      },
+
+      tick(p1, p2, count = 1, color = "#4f46e5") {
+        const mx = (p1[0] + p2[0]) / 2;
+        const my = (p1[1] + p2[1]) / 2;
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const nx = -uy, ny = ux;
+        const half = 6.5;
+        const offsets = count === 1 ? [0] : [-3.5, 3.5];
+        return offsets.map(off => {
+          const cx = mx + ux * off;
+          const cy = my + uy * off;
+          return `<line x1="${(cx - nx * half).toFixed(1)}" y1="${(cy - ny * half).toFixed(1)}" x2="${(cx + nx * half).toFixed(1)}" y2="${(cy + ny * half).toFixed(1)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round" />`;
+        }).join("");
+      },
+
+      arc(v, p1, p2, r = 24, count = 1, color = "#e11d48") {
+        let a1 = Math.atan2(p1[1] - v[1], p1[0] - v[0]);
+        let a2 = Math.atan2(p2[1] - v[1], p2[0] - v[0]);
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += 2 * Math.PI;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        const start = diff >= 0 ? a1 : a2;
+        const end = diff >= 0 ? a1 + diff : a2 - diff;
+        const radii = count === 1 ? [r] : [r, r + 5.5];
+        return radii.map(rad => {
+          const x1 = v[0] + rad * Math.cos(start);
+          const y1 = v[1] + rad * Math.sin(start);
+          const x2 = v[0] + rad * Math.cos(end);
+          const y2 = v[1] + rad * Math.sin(end);
+          return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rad} ${rad} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" />`;
+        }).join("");
+      },
+
+      rightAngle(v, p1, p2, size = 14, color = "#e11d48") {
+        const u1x = (p1[0] - v[0]) / (Math.hypot(p1[0] - v[0], p1[1] - v[1]) || 1);
+        const u1y = (p1[1] - v[1]) / (Math.hypot(p1[0] - v[0], p1[1] - v[1]) || 1);
+        const u2x = (p2[0] - v[0]) / (Math.hypot(p2[0] - v[0], p2[1] - v[1]) || 1);
+        const u2y = (p2[1] - v[1]) / (Math.hypot(p2[0] - v[0], p2[1] - v[1]) || 1);
+        const a = [v[0] + u1x * size, v[1] + u1y * size];
+        const b = [a[0] + u2x * size, a[1] + u2y * size];
+        const c = [v[0] + u2x * size, v[1] + u2y * size];
+        return `<polyline points="${a[0].toFixed(1)},${a[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}" fill="none" stroke="${color}" stroke-width="2.2" />`;
+      },
+
+      clickSide(id, label, p1, p2) {
+        return `
+          <g class="svg-group-side" data-el-id="${id}" data-el-label="${label}" tabindex="0" role="button" aria-label="Сторона ${label}">
+            <line class="svg-side-visual" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+            <line class="svg-hit-side" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="transparent" stroke-width="24" stroke-linecap="round" />
+          </g>
+        `;
+      },
+
+      clickAngle(id, label, v, p1, p2, r = 30) {
+        let a1 = Math.atan2(p1[1] - v[1], p1[0] - v[0]);
+        let a2 = Math.atan2(p2[1] - v[1], p2[0] - v[0]);
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += 2 * Math.PI;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        const start = diff >= 0 ? a1 : a2;
+        const end = diff >= 0 ? a1 + diff : a2 - diff;
+        const x1 = v[0] + r * Math.cos(start);
+        const y1 = v[1] + r * Math.sin(start);
+        const x2 = v[0] + r * Math.cos(end);
+        const y2 = v[1] + r * Math.sin(end);
+        return `
+          <g class="svg-group-angle" data-el-id="${id}" data-el-label="${label}" tabindex="0" role="button" aria-label="Кут ${label}">
+            <path class="svg-angle-wedge" d="M ${v[0]} ${v[1]} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" />
+          </g>
+        `;
+      }
+    };
+
+    // =========================================================================
+    // БАЗА ВСІХ 25 ІНТЕРАКТИВНИХ ЗАВДАНЬ
+    // =========================================================================
+    const TASKS = [
+      // ----------------- МЕХАНІКА 1: КЛІК ПО SVG (1–8) -----------------
+      {
+        id: 1,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "I ознака рівності",
+        prompt: "Дано △ABC і △DEF, де AB = DE та ∠B = ∠E. Натисни на рисунку на <strong>дві сторони</strong>, рівність яких потрібна для доведення рівності трикутників за <strong>I ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["BC", "EF"],
+        explanation: "За I ознакою (дві сторони і кут між ними) рівні кути ∠B і ∠E мають лежати між рівними сторонами. Оскільки AB = DE, другою парою рівних сторін мають бути BC та EF.",
+        renderSvg() {
+          const A = [45, 185], B = [115, 45], C = [205, 185];
+          const D = [275, 185], E = [345, 45], F = [435, 185];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.05)", "none")}
+            ${SVG.poly([D, E, F], "rgba(13,148,136,0.05)", "none")}
+            ${SVG.arc(B, A, C, 24, 1)}
+            ${SVG.arc(E, D, F, 24, 1)}
+            ${SVG.clickSide("AB", "AB", A, B)}
+            ${SVG.clickSide("BC", "BC", B, C)}
+            ${SVG.clickSide("AC", "AC", A, C)}
+            ${SVG.clickSide("DE", "DE", D, E)}
+            ${SVG.clickSide("EF", "EF", E, F)}
+            ${SVG.clickSide("DF", "DF", D, F)}
+            ${SVG.tick(A, B, 1)}
+            ${SVG.tick(D, E, 1)}
+            ${SVG.label(32, 194, "A")}${SVG.label(115, 28, "B")}${SVG.label(218, 194, "C")}
+            ${SVG.label(262, 194, "D")}${SVG.label(345, 28, "E")}${SVG.label(448, 194, "F")}
+          `);
+        }
+      },
+      {
+        id: 2,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "II ознака рівності",
+        prompt: "Дано △MNP і △KLT, де MN = KL та ∠M = ∠K. Обери на рисунку <strong>два кути</strong>, рівність яких дасть рівність трикутників за <strong>II ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["N", "L"],
+        explanation: "За II ознакою (сторона і два прилеглі до неї кути) до рівних сторін MN і KL прилягають кути ∠M, ∠N та ∠K, ∠L відповідно. Отже, потрібні кути ∠N та ∠L.",
+        renderSvg() {
+          const M = [45, 185], N = [195, 185], P = [110, 48];
+          const K = [280, 185], L = [430, 185], T = [345, 48];
+          return SVG.wrap(`
+            ${SVG.poly([M, N, P])}
+            ${SVG.poly([K, L, T])}
+            ${SVG.clickAngle("N", "∠N", N, M, P, 32)}
+            ${SVG.clickAngle("P", "∠P", P, M, N, 32)}
+            ${SVG.clickAngle("L", "∠L", L, K, T, 32)}
+            ${SVG.clickAngle("T", "∠T", T, K, L, 32)}
+            ${SVG.arc(M, N, P, 24, 1)}
+            ${SVG.arc(K, L, T, 24, 1)}
+            ${SVG.tick(M, N, 1)}
+            ${SVG.tick(K, L, 1)}
+            ${SVG.label(32, 194, "M")}${SVG.label(208, 194, "N")}${SVG.label(110, 30, "P")}
+            ${SVG.label(267, 194, "K")}${SVG.label(443, 194, "L")}${SVG.label(345, 30, "T")}
+          `);
+        }
+      },
+      {
+        id: 3,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "II ознака рівності",
+        prompt: "Дано △PQR і △XYZ, де ∠P = ∠X та ∠R = ∠Z. Натисни на <strong>дві сторони</strong>, рівність яких необхідна для <strong>II ознаки</strong> рівності трикутників.",
+        maxSelect: 2,
+        correctIds: ["PR", "XZ"],
+        explanation: "Для II ознаки рівна сторона повинна бути тією, до якої прилягають рівні кути. Кути ∠P і ∠R прилягають до PR, а ∠X і ∠Z — до XZ.",
+        renderSvg() {
+          const P = [45, 185], Q = [125, 45], R = [205, 185];
+          const X = [275, 185], Y = [355, 45], Z = [435, 185];
+          return SVG.wrap(`
+            ${SVG.poly([P, Q, R], "rgba(99,102,241,0.05)", "none")}
+            ${SVG.poly([X, Y, Z], "rgba(13,148,136,0.05)", "none")}
+            ${SVG.arc(P, Q, R, 24, 1, "#e11d48")}
+            ${SVG.arc(R, P, Q, 22, 2, "#0284c7")}
+            ${SVG.arc(X, Y, Z, 24, 1, "#e11d48")}
+            ${SVG.arc(Z, X, Y, 22, 2, "#0284c7")}
+            ${SVG.clickSide("PQ", "PQ", P, Q)}
+            ${SVG.clickSide("QR", "QR", Q, R)}
+            ${SVG.clickSide("PR", "PR", P, R)}
+            ${SVG.clickSide("XY", "XY", X, Y)}
+            ${SVG.clickSide("YZ", "YZ", Y, Z)}
+            ${SVG.clickSide("XZ", "XZ", X, Z)}
+            ${SVG.label(32, 194, "P")}${SVG.label(125, 28, "Q")}${SVG.label(218, 194, "R")}
+            ${SVG.label(262, 194, "X")}${SVG.label(355, 28, "Y")}${SVG.label(448, 194, "Z")}
+          `);
+        }
+      },
+      {
+        id: 4,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "Спільна сторона + I ознака",
+        prompt: "У трикутників △ABD і △CBD сторона BD — спільна, і AB = CB. Обери на рисунку <strong>два кути</strong>, рівність яких забезпечить рівність трикутників за <strong>I ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["ABD", "CBD"],
+        explanation: "Рівними є пари сторін AB = CB та спільна BD. Кути між ними — це ∠ABD і ∠CBD.",
+        renderSvg() {
+          const B = [240, 35], D = [240, 195], A = [95, 145], C = [385, 145];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.clickAngle("ABD", "∠ABD", B, A, D, 34)}
+            ${SVG.clickAngle("CBD", "∠CBD", B, C, D, 34)}
+            ${SVG.clickAngle("ADB", "∠ADB", D, A, B, 30)}
+            ${SVG.clickAngle("CDB", "∠CDB", D, C, B, 30)}
+            ${SVG.clickAngle("A", "∠A", A, B, D, 28)}
+            ${SVG.clickAngle("C", "∠C", C, B, D, 28)}
+            ${SVG.line(B, D, "#4f46e5", 3.2)}
+            ${SVG.tick(A, B, 1)}
+            ${SVG.tick(C, B, 1)}
+            ${SVG.label(240, 19, "B")}${SVG.label(240, 212, "D")}
+            ${SVG.label(78, 148, "A")}${SVG.label(402, 148, "C")}
+          `);
+        }
+      },
+      {
+        id: 5,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "Спільна сторона + II ознака",
+        prompt: "У трикутників △ABC і △ADC сторона AC — спільна, і ∠BAC = ∠DAC. Натисни на <strong>два кути</strong>, рівність яких дасть <strong>II ознаку</strong> рівності.",
+        maxSelect: 2,
+        correctIds: ["BCA", "DCA"],
+        explanation: "До спільної сторони AC прилягають кути при вершинах A і C. Оскільки ∠BAC = ∠DAC, другою парою прилеглих кутів є ∠BCA та ∠DCA.",
+        renderSvg() {
+          const A = [90, 115], C = [390, 115], B = [255, 35], D = [255, 195];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([A, D, C], "rgba(13,148,136,0.06)")}
+            ${SVG.arc(A, B, C, 28, 1)}
+            ${SVG.arc(A, D, C, 28, 1)}
+            ${SVG.clickAngle("BCA", "∠BCA", C, B, A, 34)}
+            ${SVG.clickAngle("DCA", "∠DCA", C, D, A, 34)}
+            ${SVG.clickAngle("B", "∠B", B, A, C, 28)}
+            ${SVG.clickAngle("D", "∠D", D, A, C, 28)}
+            ${SVG.line(A, C, "#4f46e5", 3.2)}
+            ${SVG.label(72, 115, "A")}${SVG.label(408, 115, "C")}
+            ${SVG.label(255, 19, "B")}${SVG.label(255, 212, "D")}
+          `);
+        }
+      },
+      {
+        id: 6,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "Вертикальні кути + I ознака",
+        prompt: "Відрізки AB і CD перетинаються в точці O, причому AO = BO. Згадай властивість вертикальних кутів! Обери на рисунку <strong>дві сторони</strong>, щоб △AOC = △BOD за <strong>I ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["CO", "DO"],
+        explanation: "Кути ∠AOC і ∠BOD рівні як вертикальні. Вони лежать між сторонами AO, CO та BO, DO. Оскільки AO = BO, потрібні сторони CO та DO.",
+        renderSvg() {
+          const O = [240, 115], A = [105, 50], B = [375, 180], C = [105, 180], D = [375, 50];
+          return SVG.wrap(`
+            ${SVG.poly([A, O, C], "rgba(99,102,241,0.06)", "none")}
+            ${SVG.poly([B, O, D], "rgba(13,148,136,0.06)", "none")}
+            ${SVG.clickSide("AO", "AO", A, O)}
+            ${SVG.clickSide("BO", "BO", B, O)}
+            ${SVG.clickSide("CO", "CO", C, O)}
+            ${SVG.clickSide("DO", "DO", D, O)}
+            ${SVG.clickSide("AC", "AC", A, C)}
+            ${SVG.clickSide("BD", "BD", B, D)}
+            ${SVG.tick(A, O, 1)}
+            ${SVG.tick(B, O, 1)}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(88, 45, "A")}${SVG.label(392, 186, "B")}
+            ${SVG.label(88, 186, "C")}${SVG.label(392, 45, "D")}
+            ${SVG.label(240, 92, "O")}
+          `);
+        }
+      },
+      {
+        id: 7,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "Вертикальні кути + II ознака",
+        prompt: "Відрізки AB і CD перетинаються в точці O, причому CO = DO. Врахуй вертикальні кути при вершині O. Обери на рисунку <strong>два кути</strong>, щоб △AOC = △BOD за <strong>II ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["C", "D"],
+        explanation: "До рівних сторін CO і DO прилягають вертикальні кути ∠AOC = ∠BOD та кути ∠C і ∠D. Отже, для II ознаки потрібні ∠C та ∠D.",
+        renderSvg() {
+          const O = [240, 115], A = [105, 50], B = [375, 180], C = [105, 180], D = [375, 50];
+          return SVG.wrap(`
+            ${SVG.poly([A, O, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([B, O, D], "rgba(13,148,136,0.06)")}
+            ${SVG.clickAngle("A", "∠A", A, O, C, 30)}
+            ${SVG.clickAngle("C", "∠C", C, O, A, 30)}
+            ${SVG.clickAngle("B", "∠B", B, O, D, 30)}
+            ${SVG.clickAngle("D", "∠D", D, O, B, 30)}
+            ${SVG.tick(C, O, 1)}
+            ${SVG.tick(D, O, 1)}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(88, 45, "A")}${SVG.label(392, 186, "B")}
+            ${SVG.label(88, 186, "C")}${SVG.label(392, 45, "D")}
+            ${SVG.label(240, 92, "O")}
+          `);
+        }
+      },
+      {
+        id: 8,
+        type: "svg-click",
+        badge: "👆 Інтерактивний рисунок",
+        topic: "Діагональ чотирикутника + I ознака",
+        prompt: "У трикутників △ABD і △CDB сторона BD — спільна, і AD = CB. Обери на рисунку <strong>два кути</strong>, щоб трикутники були рівні за <strong>I ознакою</strong>.",
+        maxSelect: 2,
+        correctIds: ["ADB", "CBD"],
+        explanation: "Між сторонами AD і BD лежить кут ∠ADB, а між сторонами CB і BD — кут ∠CBD. Саме їх рівність дає I ознаку.",
+        renderSvg() {
+          const A = [110, 180], D = [310, 180], B = [170, 45], C = [370, 45];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.clickAngle("ADB", "∠ADB", D, A, B, 32)}
+            ${SVG.clickAngle("CBD", "∠CBD", B, C, D, 32)}
+            ${SVG.clickAngle("ABD", "∠ABD", B, A, D, 30)}
+            ${SVG.clickAngle("CDB", "∠CDB", D, C, B, 30)}
+            ${SVG.line(B, D, "#4f46e5", 3.2)}
+            ${SVG.tick(A, D, 1)}
+            ${SVG.tick(C, B, 1)}
+            ${SVG.label(94, 186, "A")}${SVG.label(325, 186, "D")}
+            ${SVG.label(158, 32, "B")}${SVG.label(384, 38, "C")}
+          `);
+        }
+      },
+
+      // ----------------- МЕХАНІКА 2: ДОВЕДЕННЯ З ПРОПУСКАМИ (9–15) -----------------
+      {
+        id: 9,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Спільна сторона",
+        prompt: "Розглянь рисунок і доповни текст доведення рівності трикутників:",
+        parts: [
+          "Трикутники ABD і CBD рівні за ",
+          { options: ["I ознакою", "II ознакою"], answer: "I ознакою" },
+          ", тому що AB = CB за умовою, ∠ABD = ∠CBD за умовою, а сторона ",
+          { options: ["BD", "AD", "AB"], answer: "BD" },
+          " — спільна."
+        ],
+        explanation: "Дві сторони (AB = CB і спільна BD) та кут між ними (∠ABD = ∠CBD) — це I ознака рівності трикутників.",
+        renderSvg() {
+          const B = [240, 35], D = [240, 195], A = [105, 155], C = [375, 155];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, D, "#4f46e5", 3.2)}
+            ${SVG.tick(A, B, 1)}${SVG.tick(C, B, 1)}
+            ${SVG.arc(B, A, D, 28, 1)}${SVG.arc(B, C, D, 28, 1)}
+            ${SVG.label(240, 19, "B")}${SVG.label(240, 212, "D")}
+            ${SVG.label(88, 160, "A")}${SVG.label(392, 160, "C")}
+          `);
+        }
+      },
+      {
+        id: 10,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Вертикальні кути",
+        prompt: "Відрізки AC і BD перетинаються в точці O; AO = CO, BO = DO. Доповни доведення:",
+        parts: [
+          "△AOB = △COD за ",
+          { options: ["I ознакою", "II ознакою"], answer: "I ознакою" },
+          ", бо AO = CO, BO = DO за умовою, а кути ∠AOB і ∠COD рівні як ",
+          { options: ["вертикальні", "суміжні", "гострі"], answer: "вертикальні" },
+          "."
+        ],
+        explanation: "Вертикальні кути завжди рівні. Разом із двома парами рівних сторін це дає I ознаку рівності.",
+        renderSvg() {
+          const O = [240, 115], A = [105, 50], C = [375, 180], B = [105, 180], D = [375, 50];
+          return SVG.wrap(`
+            ${SVG.poly([A, O, B], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, O, D], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(A, O, 1)}${SVG.tick(C, O, 1)}
+            ${SVG.tick(B, O, 2, "#0d9488")}${SVG.tick(D, O, 2, "#0d9488")}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(88, 45, "A")}${SVG.label(392, 186, "C")}
+            ${SVG.label(88, 186, "B")}${SVG.label(392, 45, "D")}
+            ${SVG.label(240, 90, "O")}
+          `);
+        }
+      },
+      {
+        id: 11,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Бісектриса + I ознака",
+        prompt: "Промінь BD — бісектриса ∠ABC, і AB = CB. Заповни пропуски в доведенні:",
+        parts: [
+          "Оскільки BD — ",
+          { options: ["бісектриса", "медіана", "висота"], answer: "бісектриса" },
+          ", то ",
+          { options: ["∠ABD = ∠CBD", "∠A = ∠C"], answer: "∠ABD = ∠CBD" },
+          ". Сторона BD — спільна, тому △ABD = △CBD за ",
+          { options: ["I ознакою", "II ознакою"], answer: "I ознакою" },
+          "."
+        ],
+        explanation: "Бісектриса ділить кут навпіл (∠ABD = ∠CBD). За двома сторонами (AB = CB, BD — спільна) і кутом між ними трикутники рівні за I ознакою.",
+        renderSvg() {
+          const B = [240, 35], D = [240, 190], A = [95, 190], C = [385, 190];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, D, "#0d9488", 3)}
+            ${SVG.tick(A, B, 1)}${SVG.tick(C, B, 1)}
+            ${SVG.arc(B, A, D, 28, 1)}${SVG.arc(B, C, D, 28, 1)}
+            ${SVG.label(240, 19, "B")}${SVG.label(240, 208, "D")}
+            ${SVG.label(80, 194, "A")}${SVG.label(400, 194, "C")}
+          `);
+        }
+      },
+      {
+        id: 12,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Бісектриса + II ознака",
+        prompt: "AK — бісектриса ∠BAC, на рисунку ∠AKB = ∠AKC. Доповни доведення:",
+        parts: [
+          "∠BAK = ∠CAK, бо AK — бісектриса; сторона ",
+          { options: ["AK", "BC", "AB"], answer: "AK" },
+          " — спільна; ∠AKB = ∠AKC за умовою. Отже, △ABK = △ACK за ",
+          { options: ["II ознакою", "I ознакою"], answer: "II ознакою" },
+          "."
+        ],
+        explanation: "До спільної сторони AK прилягають дві пари рівних кутів: ∠BAK = ∠CAK та ∠AKB = ∠AKC. Це II ознака рівності.",
+        renderSvg() {
+          const A = [85, 115], K = [355, 115], B = [355, 38], C = [355, 192];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, K], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([A, C, K], "rgba(13,148,136,0.06)")}
+            ${SVG.line(A, K, "#0d9488", 3)}
+            ${SVG.arc(A, B, K, 30, 1, "#e11d48")}${SVG.arc(A, C, K, 30, 1, "#e11d48")}
+            ${SVG.arc(K, A, B, 22, 2, "#0284c7")}${SVG.arc(K, A, C, 22, 2, "#0284c7")}
+            ${SVG.label(68, 115, "A")}${SVG.label(375, 115, "K")}
+            ${SVG.label(370, 32, "B")}${SVG.label(370, 198, "C")}
+          `);
+        }
+      },
+      {
+        id: 13,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Суміжні кути (90°)",
+        prompt: "Точки A, D, C лежать на одній прямій, AD = CD, ∠ADB = 90°. Доповни доведення:",
+        parts: [
+          "Кути ∠ADB і ∠CDB — ",
+          { options: ["суміжні", "вертикальні"], answer: "суміжні" },
+          ", тому ∠CDB = 180° − 90° = ",
+          { options: ["90°", "45°", "60°"], answer: "90°" },
+          ". Оскільки BD — спільна і AD = CD, то △ABD = △CBD за ",
+          { options: ["I ознакою", "II ознакою"], answer: "I ознакою" },
+          "."
+        ],
+        explanation: "Сума суміжних кутів дорівнює 180°, отже ∠CDB = 90° = ∠ADB. За сторонами AD = CD, спільною BD і кутами між ними трикутники рівні за I ознакою.",
+        renderSvg() {
+          const A = [95, 185], D = [240, 185], C = [385, 185], B = [240, 42];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, D, "#4f46e5", 3)}
+            ${SVG.tick(A, D, 1)}${SVG.tick(C, D, 1)}
+            ${SVG.rightAngle(D, A, B, 15)}
+            ${SVG.label(80, 190, "A")}${SVG.label(240, 205, "D")}
+            ${SVG.label(400, 190, "C")}${SVG.label(240, 24, "B")}
+          `);
+        }
+      },
+      {
+        id: 14,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Суміжні кути (обчислення)",
+        prompt: "Дано △ABC і △DEF, де AB = DE, BC = EF, ∠E = 60°, а зовнішній кут при вершині B дорівнює 120°. Доповни доведення:",
+        parts: [
+          "Кут 120° і внутрішній ∠ABC — ",
+          { options: ["суміжні", "вертикальні"], answer: "суміжні" },
+          ", отже ∠ABC = ",
+          { options: ["60°", "120°", "30°"], answer: "60°" },
+          " = ∠E. Тому △ABC = △DEF за ",
+          { options: ["I ознакою", "II ознакою"], answer: "I ознакою" },
+          "."
+        ],
+        explanation: "Внутрішній кут ∠ABC = 180° − 120° = 60°. Отже, ∠ABC = ∠E, і трикутники рівні за I ознакою.",
+        renderSvg() {
+          const A = [55, 185], B = [120, 65], C = [205, 185];
+          const D = [280, 185], E = [345, 65], F = [430, 185];
+          return SVG.wrap(`
+            ${SVG.line(B, [170, 65], "#94a3b8", 2, "4 3")}
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([D, E, F], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, [60, 65], "#64748b", 2)}
+            ${SVG.arc(B, [60, 65], A, 22, 1, "#d97706")}
+            ${SVG.label(78, 88, "120°", "#b45309", 13)}
+            ${SVG.arc(E, D, F, 24, 1, "#e11d48")}
+            ${SVG.label(345, 102, "60°", "#be123c", 13)}
+            ${SVG.tick(A, B, 1)}${SVG.tick(D, E, 1)}
+            ${SVG.tick(B, C, 2, "#0d9488")}${SVG.tick(E, F, 2, "#0d9488")}
+            ${SVG.label(42, 194, "A")}${SVG.label(124, 48, "B")}${SVG.label(218, 194, "C")}
+            ${SVG.label(267, 194, "D")}${SVG.label(345, 48, "E")}${SVG.label(443, 194, "F")}
+          `);
+        }
+      },
+      {
+        id: 15,
+        type: "proof-fill",
+        badge: "✍️ Доповни доведення",
+        topic: "Середина відрізка + вертикальні кути",
+        prompt: "Точка O — середина відрізка AC, прямі AC і BD перетинаються в O, ∠A = ∠C. Доповни доведення:",
+        parts: [
+          "AO = CO, бо O — ",
+          { options: ["середина", "бісектриса"], answer: "середина" },
+          " відрізка AC; кути ∠AOB і ∠COD рівні як ",
+          { options: ["вертикальні", "суміжні"], answer: "вертикальні" },
+          "; ∠A = ∠C за умовою. Отже, △AOB = △COD за ",
+          { options: ["II ознакою", "I ознакою"], answer: "II ознакою" },
+          "."
+        ],
+        explanation: "Середина ділить відрізок на дві рівні частини (AO = CO). Разом із ∠A = ∠C та вертикальними кутами при O маємо II ознаку.",
+        renderSvg() {
+          const O = [240, 115], A = [100, 115], C = [380, 115], B = [145, 45], D = [335, 185];
+          return SVG.wrap(`
+            ${SVG.poly([A, O, B], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, O, D], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(A, O, 1)}${SVG.tick(C, O, 1)}
+            ${SVG.arc(A, B, O, 24, 1)}${SVG.arc(C, D, O, 24, 1)}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(83, 115, "A")}${SVG.label(397, 115, "C")}
+            ${SVG.label(138, 30, "B")}${SVG.label(342, 200, "D")}
+            ${SVG.label(240, 137, "O")}
+          `);
+        }
+      },
+
+      // ----------------- МЕХАНІКА 3: ВИЗНАЧ ОЗНАКУ АБО ПАСТКУ (16–20) -----------------
+      {
+        id: 16,
+        type: "mcq",
+        badge: "🎯 Обери правильну відповідь",
+        topic: "Класична I ознака",
+        prompt: "На рисунку KL = PR, LM = RS та ∠L = ∠R. За якою ознакою рівні трикутники △KLM і △PRS?",
+        options: [
+          "За I ознакою (за двома сторонами і кутом між ними)",
+          "За II ознакою (за стороною і двома прилеглими кутами)",
+          "Трикутники не рівні, недостатньо даних",
+          "За рівністю трьох кутів"
+        ],
+        correctIndex: 0,
+        explanation: "Кути ∠L і ∠R лежать саме між рівними сторонами KL, LM та PR, RS — це класична I ознака рівності.",
+        renderSvg() {
+          const K = [45, 185], L = [115, 45], M = [205, 185];
+          const P = [275, 185], R = [345, 45], S = [435, 185];
+          return SVG.wrap(`
+            ${SVG.poly([K, L, M], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([P, R, S], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(K, L, 1)}${SVG.tick(P, R, 1)}
+            ${SVG.tick(L, M, 2, "#0d9488")}${SVG.tick(R, S, 2, "#0d9488")}
+            ${SVG.arc(L, K, M, 24, 1)}${SVG.arc(R, P, S, 24, 1)}
+            ${SVG.label(32, 194, "K")}${SVG.label(115, 28, "L")}${SVG.label(218, 194, "M")}
+            ${SVG.label(262, 194, "P")}${SVG.label(345, 28, "R")}${SVG.label(448, 194, "S")}
+          `);
+        }
+      },
+      {
+        id: 17,
+        type: "mcq",
+        badge: "🎯 Обери правильну відповідь",
+        topic: "Класична II ознака",
+        prompt: "Дано △ABC і △MNK, де AC = MK, ∠A = ∠M та ∠C = ∠K. За якою ознакою рівні трикутники?",
+        options: [
+          "За I ознакою (за двома сторонами і кутом між ними)",
+          "За II ознакою (за стороною і двома прилеглими кутами)",
+          "Недостатньо даних для доведення рівності",
+          "Лише якщо ∠B = 90°"
+        ],
+        correctIndex: 1,
+        explanation: "Маємо рівну сторону (AC = MK) і два прилеглі до неї кути (∠A = ∠M, ∠C = ∠K) — це II ознака рівності.",
+        renderSvg() {
+          const A = [45, 185], B = [130, 48], C = [210, 185];
+          const M = [275, 185], N = [360, 48], K = [440, 185];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([M, N, K], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(A, C, 1)}${SVG.tick(M, K, 1)}
+            ${SVG.arc(A, B, C, 24, 1, "#e11d48")}${SVG.arc(M, N, K, 24, 1, "#e11d48")}
+            ${SVG.arc(C, A, B, 22, 2, "#0284c7")}${SVG.arc(K, M, N, 22, 2, "#0284c7")}
+            ${SVG.label(32, 194, "A")}${SVG.label(130, 30, "B")}${SVG.label(223, 194, "C")}
+            ${SVG.label(262, 194, "M")}${SVG.label(360, 30, "N")}${SVG.label(453, 194, "K")}
+          `);
+        }
+      },
+      {
+        id: 18,
+        type: "mcq",
+        badge: "⚠️ Обережно: завдання-пастка!",
+        topic: "Перевірка умов I ознаки",
+        prompt: "На рисунку позначено AB = DE, BC = EF та ∠A = ∠D. Чи можна за цими даними стверджувати, що трикутники рівні?",
+        options: [
+          "Так, за I ознакою рівності трикутників",
+          "Так, за II ознакою рівності трикутників",
+          "Ні, недостатньо даних — рівні кути не лежать між рівними сторонами",
+          "Так, бо в обох трикутниках є по 3 рівні елементи"
+        ],
+        correctIndex: 2,
+        explanation: "Для I ознаки рівні кути обов'язково мають лежати МІЖ рівними сторонами (це мали б бути ∠B і ∠E). Рівності ∠A = ∠D недостатньо!",
+        renderSvg() {
+          const A = [45, 185], B = [120, 48], C = [205, 185];
+          const D = [275, 185], E = [350, 48], F = [435, 185];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(244,63,94,0.05)")}
+            ${SVG.poly([D, E, F], "rgba(244,63,94,0.05)")}
+            ${SVG.tick(A, B, 1)}${SVG.tick(D, E, 1)}
+            ${SVG.tick(B, C, 2, "#0d9488")}${SVG.tick(E, F, 2, "#0d9488")}
+            ${SVG.arc(A, B, C, 26, 1, "#e11d48")}${SVG.arc(D, E, F, 26, 1, "#e11d48")}
+            ${SVG.label(32, 194, "A")}${SVG.label(120, 30, "B")}${SVG.label(218, 194, "C")}
+            ${SVG.label(262, 194, "D")}${SVG.label(350, 30, "E")}${SVG.label(448, 194, "F")}
+          `);
+        }
+      },
+      {
+        id: 19,
+        type: "mcq",
+        badge: "🎯 Обери правильну відповідь",
+        topic: "Вертикальні кути + II ознака",
+        prompt: "Відрізки MN і KP перетинаються в точці O; MO = NO, ∠M = ∠N. За якою ознакою рівні △MOK і △NOP?",
+        options: [
+          "За I ознакою, враховуючи вертикальні кути",
+          "За II ознакою, враховуючи вертикальні кути ∠MOK і ∠NOP",
+          "Недостатньо даних",
+          "За I ознакою, враховуючи суміжні кути"
+        ],
+        correctIndex: 1,
+        explanation: "Маємо рівну сторону MO = NO та два прилеглі до неї кути: ∠M = ∠N за умовою і ∠MOK = ∠NOP як вертикальні. Це II ознака.",
+        renderSvg() {
+          const O = [240, 115], M = [100, 115], N = [380, 115], K = [140, 42], P = [340, 188];
+          return SVG.wrap(`
+            ${SVG.poly([M, O, K], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([N, O, P], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(M, O, 1)}${SVG.tick(N, O, 1)}
+            ${SVG.arc(M, K, O, 24, 1)}${SVG.arc(N, P, O, 24, 1)}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(82, 115, "M")}${SVG.label(398, 115, "N")}
+            ${SVG.label(134, 28, "K")}${SVG.label(346, 202, "P")}
+            ${SVG.label(240, 138, "O")}
+          `);
+        }
+      },
+      {
+        id: 20,
+        type: "mcq",
+        badge: "⚠️ Обережно: завдання-пастка!",
+        topic: "Рівність трьох кутів",
+        prompt: "У трикутників △ABC і △DEF усі відповідні кути рівні: ∠A = ∠D, ∠B = ∠E, ∠C = ∠F. Чи гарантує це рівність трикутників?",
+        options: [
+          "Так, за II ознакою рівності",
+          "Так, бо три рівні елементи завжди дають рівність",
+          "Ні, рівності лише кутів недостатньо — потрібна хоча б одна рівна сторона",
+          "Так, якщо трикутники гострокутні"
+        ],
+        correctIndex: 2,
+        explanation: "Трикутники з однаковими кутами можуть мати різні розміри (вони подібні, але не обов'язково рівні). Для рівності потрібна хоча б одна рівна сторона!",
+        renderSvg() {
+          const A = [40, 190], B = [125, 38], C = [225, 190];
+          const D = [295, 190], E = [346, 98], F = [406, 190];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([D, E, F], "rgba(13,148,136,0.06)")}
+            ${SVG.arc(A, B, C, 24, 1, "#e11d48")}${SVG.arc(D, E, F, 20, 1, "#e11d48")}
+            ${SVG.arc(B, A, C, 22, 2, "#0284c7")}${SVG.arc(E, D, F, 18, 2, "#0284c7")}
+            ${SVG.arc(C, A, B, 26, 1, "#16a34a")}${SVG.arc(F, D, E, 20, 1, "#16a34a")}
+            ${SVG.label(26, 196, "A")}${SVG.label(125, 22, "B")}${SVG.label(238, 196, "C")}
+            ${SVG.label(282, 196, "D")}${SVG.label(346, 82, "E")}${SVG.label(420, 196, "F")}
+          `);
+        }
+      },
+
+      // ----------------- МЕХАНІКА 4: ЗНАЙДИ НЕВІДОМИЙ ЕЛЕМЕНТ (21–25) -----------------
+      {
+        id: 21,
+        type: "numeric",
+        badge: "🔢 Знайди значення",
+        topic: "Відповідні сторони",
+        prompt: "На рисунку △ABC = △KMN (за I ознакою: AB = KM, BC = MN, ∠B = ∠M). Дано AB = 7 см, BC = 9 см, AC = 11 см. Знайди довжину сторони <strong>MN</strong> (у см).",
+        unit: "см",
+        answer: 9,
+        explanation: "У рівних трикутників відповідні сторони рівні: сторона MN відповідає стороні BC, отже MN = BC = 9 см.",
+        renderSvg() {
+          const A = [45, 185], B = [115, 45], C = [205, 185];
+          const K = [275, 185], M = [345, 45], N = [435, 185];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([K, M, N], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(A, B, 1)}${SVG.tick(K, M, 1)}
+            ${SVG.tick(B, C, 2, "#0d9488")}${SVG.tick(M, N, 2, "#0d9488")}
+            ${SVG.arc(B, A, C, 22, 1)}${SVG.arc(M, K, N, 22, 1)}
+            ${SVG.label(66, 108, "7", "#4f46e5", 14)}
+            ${SVG.label(176, 108, "9", "#0d9488", 14)}
+            ${SVG.label(125, 202, "11", "#475569", 14)}
+            ${SVG.label(406, 108, "?", "#e11d48", 17)}
+            ${SVG.label(32, 194, "A")}${SVG.label(115, 28, "B")}${SVG.label(218, 194, "C")}
+            ${SVG.label(262, 194, "K")}${SVG.label(345, 28, "M")}${SVG.label(448, 194, "N")}
+          `);
+        }
+      },
+      {
+        id: 22,
+        type: "numeric",
+        badge: "🔢 Знайди значення",
+        topic: "Вертикальні кути і невідома сторона",
+        prompt: "Відрізки AC і BD перетинаються в точці O, причому AO = OC і BO = OD. Відомо, що AB = 8 см. Знайди довжину відрізка <strong>CD</strong> (у см).",
+        unit: "см",
+        answer: 8,
+        explanation: "△AOB = △COD за I ознакою (AO = OC, BO = OD і вертикальні кути при O). Отже, відповідні сторони рівні: CD = AB = 8 см.",
+        renderSvg() {
+          const O = [240, 115], A = [110, 50], C = [370, 180], B = [110, 180], D = [370, 50];
+          return SVG.wrap(`
+            ${SVG.poly([A, O, B], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, O, D], "rgba(13,148,136,0.06)")}
+            ${SVG.tick(A, O, 1)}${SVG.tick(C, O, 1)}
+            ${SVG.tick(B, O, 2, "#0d9488")}${SVG.tick(D, O, 2, "#0d9488")}
+            ${SVG.dot(O, "#4f46e5", 4)}
+            ${SVG.label(88, 115, "8 см", "#4f46e5", 14)}
+            ${SVG.label(392, 115, "?", "#e11d48", 17)}
+            ${SVG.label(95, 42, "A")}${SVG.label(385, 188, "C")}
+            ${SVG.label(95, 188, "B")}${SVG.label(385, 42, "D")}
+            ${SVG.label(240, 90, "O")}
+          `);
+        }
+      },
+      {
+        id: 23,
+        type: "numeric",
+        badge: "🔢 Знайди значення",
+        topic: "Бісектриса + обчислення кута",
+        prompt: "Промінь BD — бісектриса кута ∠ABC = 84°, відомо, що AB = CB. Знайди градусну міру <strong>∠CBD</strong> (у градусах), щоб застосувати I ознаку рівності △ABD і △CBD.",
+        unit: "°",
+        answer: 42,
+        explanation: "Бісектриса ділить кут навпіл: ∠CBD = ∠ABC : 2 = 84° : 2 = 42°.",
+        renderSvg() {
+          const B = [240, 38], D = [240, 192], A = [100, 192], C = [380, 192];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, D, "#0d9488", 3)}
+            ${SVG.tick(A, B, 1)}${SVG.tick(C, B, 1)}
+            ${SVG.arc(B, A, D, 28, 1)}${SVG.arc(B, C, D, 28, 1)}
+            ${SVG.label(268, 92, "?", "#e11d48", 16)}
+            ${SVG.label(240, 20, "B (∠ABC = 84°)", "#0f172a", 14)}
+            ${SVG.label(240, 210, "D")}${SVG.label(84, 196, "A")}${SVG.label(396, 196, "C")}
+          `);
+        }
+      },
+      {
+        id: 24,
+        type: "numeric",
+        badge: "🔢 Знайди значення",
+        topic: "Спільна сторона + відповідний кут",
+        prompt: "△ABC і △ADC мають спільну сторону AC, ∠BAC = ∠DAC, ∠BCA = ∠DCA. Відомо, що ∠B = 75°. Чому дорівнює <strong>∠D</strong> (у градусах)?",
+        unit: "°",
+        answer: 75,
+        explanation: "△ABC = △ADC за II ознакою (спільна AC і дві пари прилеглих кутів). У рівних трикутників відповідні кути рівні: ∠D = ∠B = 75°.",
+        renderSvg() {
+          const A = [85, 115], C = [395, 115], B = [245, 36], D = [245, 194];
+          return SVG.wrap(`
+            ${SVG.poly([A, B, C], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([A, D, C], "rgba(13,148,136,0.06)")}
+            ${SVG.line(A, C, "#4f46e5", 3)}
+            ${SVG.arc(A, B, C, 28, 1, "#e11d48")}${SVG.arc(A, D, C, 28, 1, "#e11d48")}
+            ${SVG.arc(C, A, B, 26, 2, "#0284c7")}${SVG.arc(C, A, D, 26, 2, "#0284c7")}
+            ${SVG.label(245, 62, "75°", "#4f46e5", 14)}
+            ${SVG.label(245, 168, "?", "#e11d48", 17)}
+            ${SVG.label(68, 115, "A")}${SVG.label(412, 115, "C")}
+            ${SVG.label(245, 19, "B")}${SVG.label(245, 212, "D")}
+          `);
+        }
+      },
+      {
+        id: 25,
+        type: "numeric",
+        badge: "🔢 Знайди значення",
+        topic: "Суміжні кути + рівні трикутники",
+        prompt: "△ABD і △CBD рівні (BD — спільна, AD = CD, ∠ADB = ∠CDB = 90°). Зовнішній кут, суміжний із ∠A, дорівнює 130°. Знайди градусну міру <strong>∠C</strong> (у градусах).",
+        unit: "°",
+        answer: 50,
+        explanation: "Внутрішній кут ∠A = 180° − 130° = 50° (суміжні кути). Оскільки △ABD = △CBD, відповідний кут ∠C = ∠A = 50°.",
+        renderSvg() {
+          const A = [125, 180], D = [255, 180], C = [385, 180], B = [255, 42];
+          return SVG.wrap(`
+            ${SVG.line([45, 180], A, "#64748b", 2.2)}
+            ${SVG.poly([A, B, D], "rgba(99,102,241,0.06)")}
+            ${SVG.poly([C, B, D], "rgba(13,148,136,0.06)")}
+            ${SVG.line(B, D, "#4f46e5", 3)}
+            ${SVG.tick(A, D, 1)}${SVG.tick(C, D, 1)}
+            ${SVG.rightAngle(D, A, B, 14)}
+            ${SVG.arc(A, [45, 180], B, 26, 1, "#d97706")}
+            ${SVG.label(82, 152, "130°", "#b45309", 14)}
+            ${SVG.label(345, 165, "?", "#e11d48", 16)}
+            ${SVG.label(125, 200, "A")}${SVG.label(255, 200, "D")}
+            ${SVG.label(398, 186, "C")}${SVG.label(255, 24, "B")}
+          `);
+        }
+      }
+    ];
+
+    // =========================================================================
+    // СТАН ДОДАТКА
+    // =========================================================================
+    const state = {
+      sessionId: "",
+      studentName: "",
+      studentClass: "",
+      queue: [],
+      currentIndex: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      completedCount: 0,
+      isChecked: false,
+      selectedSvgIds: [],
+      selectedMcqIndex: null,
+      details: []
+    };
+
+    // Алгоритм перемішування Фішера–Єйтса
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Тихий розрахунок оцінки за 12-бальною шкалою (лише для таблиці вчителя)
+    function calcGrade12(correct, completed) {
+      if (completed === 0) return 0;
+      const ratio = correct / completed;
+      return Math.max(1, Math.min(12, Math.round(ratio * 12)));
+    }
+
+    // Генерація унікального ID сесії
+    function generateSessionId() {
+      return "ses_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    // =========================================================================
+    // ТИХА ВІДПРАВКА ПРОГРЕСУ В GOOGLE SHEETS
+    // =========================================================================
+    function sendProgressSilently(statusOverride) {
+      if (!GOOGLE_SCRIPT_URL) return;
+
+      const total = state.queue.length;
+      const completed = state.completedCount;
+      const correct = state.correctCount;
+      const wrong = state.wrongCount;
+      const percent = completed > 0 ? Math.round((correct / completed) * 100) : 0;
+      const grade12 = calcGrade12(correct, completed);
+      const status = statusOverride || (completed >= total ? "Завершено" : "В процесі");
+
+      const payload = {
+        sessionId: state.sessionId,
+        studentName: state.studentName,
+        studentClass: state.studentClass,
+        status: status,
+        completed: completed,
+        total: total,
+        correct: correct,
+        wrong: wrong,
+        percent: percent,
+        grade12: grade12,
+        details: state.details
+      };
+
+      try {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (_) {
+        // Тихо ігноруємо мережеві помилки, щоб не відволікати учня
+      }
+    }
+
+    // =========================================================================
+    // ВІДОБРАЖЕННЯ ЗАВДАНЬ
+    // =========================================================================
+    function renderCurrentTask() {
+      const task = state.queue[state.currentIndex];
+      state.isChecked = false;
+      state.selectedSvgIds = [];
+      state.selectedMcqIndex = null;
+
+      // Оновлення верхньої панелі (без жодних балів чи оцінок)
+      document.getElementById("hud-progress-text").textContent =
+        `Завдання ${state.currentIndex + 1} з ${state.queue.length}`;
+      const progressPct = (state.completedCount / state.queue.length) * 100;
+      document.getElementById("hud-progress-bar").style.width = `${progressPct}%`;
+
+      // Заголовки картки
+      document.getElementById("task-badge").textContent = task.badge;
+      document.getElementById("task-topic").textContent = task.topic;
+      document.getElementById("task-prompt").innerHTML = task.prompt;
+
+      // SVG-рисунок
+      const svgContainer = document.getElementById("task-svg-container");
+      svgContainer.innerHTML = task.renderSvg();
+
+      // Скидання блоків
+      const selectedBar = document.getElementById("svg-selected-bar");
+      const interactionArea = document.getElementById("task-interaction-area");
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("hidden");
+      interactionArea.innerHTML = "";
+
+      const btnCheck = document.getElementById("btn-check");
+      const btnNext = document.getElementById("btn-next");
+      btnCheck.classList.remove("hidden");
+      btnCheck.disabled = false;
+      btnNext.classList.add("hidden");
+      document.getElementById("btn-next-label").textContent =
+        state.currentIndex === state.queue.length - 1 ? "Завершити →" : "Далі →";
+
+      // Анімація картки
+      const card = document.getElementById("task-card");
+      card.classList.remove("animate-card");
+      void card.offsetWidth;
+      card.classList.add("animate-card");
+
+      // Ініціалізація конкретної механіки
+      if (task.type === "svg-click") {
+        selectedBar.classList.remove("hidden");
+        updateSelectedChips();
+        bindSvgClickHandlers(task);
+      } else {
+        selectedBar.classList.add("hidden");
+      }
+
+      if (task.type === "proof-fill") {
+        renderProofFill(task, interactionArea);
+      } else if (task.type === "mcq") {
+        renderMcq(task, interactionArea);
+      } else if (task.type === "numeric") {
+        renderNumericInput(task, interactionArea);
+      }
+    }
+
+    // --- Механіка 1: Клік по елементах SVG ---
+    function bindSvgClickHandlers(task) {
+      const container = document.getElementById("task-svg-container");
+      const els = container.querySelectorAll("[data-el-id]");
+      els.forEach(el => {
+        const toggle = () => {
+          if (state.isChecked) return;
+          const id = el.getAttribute("data-el-id");
+          const idx = state.selectedSvgIds.indexOf(id);
+          if (idx > -1) {
+            state.selectedSvgIds.splice(idx, 1);
+            el.classList.remove("selected");
+          } else {
+            if (state.selectedSvgIds.length >= task.maxSelect) {
+              const removedId = state.selectedSvgIds.shift();
+              const removedEl = container.querySelector(`[data-el-id="${removedId}"]`);
+              if (removedEl) removedEl.classList.remove("selected");
+            }
+            state.selectedSvgIds.push(id);
+            el.classList.add("selected");
+          }
+          updateSelectedChips();
+        };
+        el.addEventListener("click", toggle);
+        el.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+    }
+
+    function updateSelectedChips() {
+      const container = document.getElementById("task-svg-container");
+      const chipsWrap = document.getElementById("svg-selected-chips");
+      if (state.selectedSvgIds.length === 0) {
+        chipsWrap.innerHTML = `<span class="text-slate-400 italic">нічого не обрано</span>`;
+        return;
+      }
+      chipsWrap.innerHTML = state.selectedSvgIds.map(id => {
+        const el = container.querySelector(`[data-el-id="${id}"]`);
+        const lbl = el ? el.getAttribute("data-el-label") : id;
+        return `<span class="px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 font-bold text-xs border border-teal-200">${lbl}</span>`;
+      }).join("");
+    }
+
+    // --- Механіка 2: Доведення з випадаючими списками ---
+    function renderProofFill(task, container) {
+      const box = document.createElement("div");
+      box.className = "p-4 sm:p-5 rounded-2xl bg-indigo-50/40 border border-indigo-100 text-base sm:text-lg leading-loose text-slate-800 font-medium";
+      let selectIdx = 0;
+      task.parts.forEach(part => {
+        if (typeof part === "string") {
+          box.appendChild(document.createTextNode(part));
+        } else {
+          const sel = document.createElement("select");
+          sel.className = "inline-select text-sm sm:text-base";
+          sel.dataset.selectIdx = selectIdx++;
+          const defOpt = document.createElement("option");
+          defOpt.value = "";
+          defOpt.textContent = "— обери —";
+          sel.appendChild(defOpt);
+          shuffleArray(part.options).forEach(optText => {
+            const opt = document.createElement("option");
+            opt.value = optText;
+            opt.textContent = optText;
+            sel.appendChild(opt);
+          });
+          box.appendChild(sel);
+        }
+      });
+      container.appendChild(box);
+    }
+
+    // --- Механіка 3: Вибір 1 з 4 ---
+    function renderMcq(task, container) {
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 gap-2.5";
+      task.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.mcqIdx = idx;
+        btn.className = "mcq-option w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800 font-medium transition flex items-center gap-3";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">${["А", "Б", "В", "Г"][idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.isChecked) return;
+          state.selectedMcqIndex = idx;
+          grid.querySelectorAll(".mcq-option").forEach(b => {
+            b.classList.remove("border-indigo-600", "bg-indigo-50", "ring-2", "ring-indigo-200");
+            b.classList.add("border-slate-200", "bg-white");
+          });
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-indigo-600", "bg-indigo-50", "ring-2", "ring-indigo-200");
+        });
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+    }
+
+    // --- Механіка 4: Введення числа ---
+    function renderNumericInput(task, container) {
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <label for="num-answer-input" class="font-semibold text-slate-700 text-sm sm:text-base">Твоя відповідь:</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="num-answer-input"
+              type="number"
+              inputmode="decimal"
+              placeholder="Число"
+              class="w-32 px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-lg font-bold text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            />
+            <span class="text-lg font-bold text-slate-600">${task.unit || ""}</span>
+          </div>
+        </div>
+      `;
+      const input = document.getElementById("num-answer-input");
+      input.focus();
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !state.isChecked) {
+          checkCurrentAnswer();
+        }
+      });
+    }
+
+    // =========================================================================
+    // ПЕРЕВІРКА ВІДПОВІДІ
+    // =========================================================================
+    function showValidationHint(msg) {
+      const box = document.getElementById("feedback-box");
+      box.className = "rounded-2xl p-4 mb-5 border bg-amber-50 border-amber-200 text-amber-800 text-sm font-medium";
+      document.getElementById("feedback-title").textContent = "💡 Підказка";
+      document.getElementById("feedback-explanation").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      if (state.isChecked) return;
+      const task = state.queue[state.currentIndex];
+      let isCorrect = false;
+
+      if (task.type === "svg-click") {
+        if (state.selectedSvgIds.length < task.maxSelect) {
+          showValidationHint(`Потрібно обрати рівно ${task.maxSelect} елементи на рисунку.`);
+          return;
+        }
+        const sortedUser = [...state.selectedSvgIds].sort();
+        const sortedCorrect = [...task.correctIds].sort();
+        isCorrect = sortedUser.length === sortedCorrect.length &&
+          sortedUser.every((v, i) => v === sortedCorrect[i]);
+
+        const container = document.getElementById("task-svg-container");
+        state.selectedSvgIds.forEach(id => {
+          const el = container.querySelector(`[data-el-id="${id}"]`);
+          if (el) {
+            el.classList.add(task.correctIds.includes(id) ? "correct-el" : "wrong-el");
+          }
+        });
+        task.correctIds.forEach(id => {
+          const el = container.querySelector(`[data-el-id="${id}"]`);
+          if (el) el.classList.add("correct-el");
+        });
+      }
+      else if (task.type === "proof-fill") {
+        const selects = Array.from(document.querySelectorAll("#task-interaction-area select"));
+        if (selects.some(s => !s.value)) {
+          showValidationHint("Заповни, будь ласка, усі пропуски в тексті доведення.");
+          return;
+        }
+        const expected = task.parts.filter(p => typeof p === "object").map(p => p.answer);
+        isCorrect = true;
+        selects.forEach((s, i) => {
+          s.disabled = true;
+          if (s.value === expected[i]) {
+            s.classList.add("select-correct");
+          } else {
+            s.classList.add("select-wrong");
+            isCorrect = false;
+          }
+        });
+      }
+      else if (task.type === "mcq") {
+        if (state.selectedMcqIndex === null) {
+          showValidationHint("Обери один із варіантів відповіді.");
+          return;
+        }
+        isCorrect = state.selectedMcqIndex === task.correctIndex;
+        const btns = document.querySelectorAll(".mcq-option");
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === task.correctIndex) {
+            b.classList.remove("border-slate-200", "border-indigo-600", "bg-indigo-50");
+            b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+          } else if (i === state.selectedMcqIndex && !isCorrect) {
+            b.classList.remove("border-indigo-600", "bg-indigo-50");
+            b.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+          }
+        });
+      }
+      else if (task.type === "numeric") {
+        const input = document.getElementById("num-answer-input");
+        const val = input.value.trim();
+        if (val === "") {
+          showValidationHint("Введи числову відповідь у поле.");
+          input.focus();
+          return;
+        }
+        isCorrect = Number(val.replace(",", ".")) === task.answer;
+        input.disabled = true;
+        input.classList.add(isCorrect ? "border-emerald-500" : "border-rose-500");
+      }
+
+      // Оновлення внутрішнього стану (учень цього не бачить)
+      state.isChecked = true;
+      state.completedCount += 1;
+      if (isCorrect) state.correctCount += 1;
+      else state.wrongCount += 1;
+
+      state.details.push({ id: task.id, ok: isCorrect });
+
+      // Оновлення прогрес-бару
+      document.getElementById("hud-progress-bar").style.width =
+        `${(state.completedCount / state.queue.length) * 100}%`;
+
+      // Короткий доброзичливий фідбек без балів
+      const box = document.getElementById("feedback-box");
+      const title = document.getElementById("feedback-title");
+      const expl = document.getElementById("feedback-explanation");
+      if (isCorrect) {
+        box.className = "rounded-2xl p-4 sm:p-5 mb-5 border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm sm:text-base";
+        title.innerHTML = `<span>✅ Правильно!</span>`;
+      } else {
+        box.className = "rounded-2xl p-4 sm:p-5 mb-5 border bg-sky-50 border-sky-200 text-slate-800 text-sm sm:text-base";
+        title.innerHTML = `<span>💡 Зверни увагу на пояснення:</span>`;
+      }
+      expl.textContent = task.explanation;
+      box.classList.remove("hidden");
+
+      // Перемикання кнопок
+      document.getElementById("btn-check").classList.add("hidden");
+      document.getElementById("btn-next").classList.remove("hidden");
+
+      // Тиха відправка в Google Таблицю після кожного завдання
+      const status = state.completedCount >= state.queue.length ? "Завершено" : "В процесі";
+      sendProgressSilently(status);
+    }
+
+    // =========================================================================
+    // ФІНАЛЬНИЙ ЕКРАН ТА КОНФЕТТІ
+    // =========================================================================
+    function showFinishScreen() {
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-finish").classList.remove("hidden");
+
+      document.getElementById("finish-greeting").textContent =
+        `Молодець, ${state.studentName}! Ти успішно пройшов/пройшла усі 25 завдань!`;
+
+      launchConfetti();
+    }
+
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      const colors = ["#4f46e5", "#0d9488", "#f59e0b", "#ec4899", "#10b981", "#3b82f6"];
+      const pieces = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.2 + Math.random() * 3.2,
+        vx: (Math.random() - 0.5) * 2.2,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20 && frames < 240) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 360) {
+          confettiAnimId = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      frame();
+    }
+
+    // =========================================================================
+    // ОБРОБНИКИ ПОДІЙ
+    // =========================================================================
+    document.getElementById("start-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const nameInput = document.getElementById("student-name");
+      const classInput = document.getElementById("student-class");
+      const errBox = document.getElementById("start-error");
+
+      const name = nameInput.value.trim();
+      const cls = classInput.value.trim();
+
+      if (!name || !cls) {
+        errBox.classList.remove("hidden");
+        if (!name) nameInput.focus();
+        else classInput.focus();
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      state.sessionId = generateSessionId();
+      state.studentName = name;
+      state.studentClass = cls;
+      state.queue = shuffleArray(TASKS);
+      state.currentIndex = 0;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.completedCount = 0;
+      state.details = [];
+
+      document.getElementById("hud-student").textContent = `${name} • ${cls}`;
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-finish").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+
+      // Перший тихий запит зі статусом "Почав"
+      sendProgressSilently("Почав");
+
+      renderCurrentTask();
+    });
+
+    document.getElementById("btn-check").addEventListener("click", checkCurrentAnswer);
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (state.currentIndex < state.queue.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentTask();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showFinishScreen();
+      }
+    });
+
+    document.getElementById("btn-reset-selection").addEventListener("click", () => {
+      if (state.isChecked) return;
+      state.selectedSvgIds = [];
+      document.querySelectorAll("#task-svg-container .selected").forEach(el => el.classList.remove("selected"));
+      updateSelectedChips();
+    });
+  </script>
+</body>
+</html>
